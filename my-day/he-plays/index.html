@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Змейка Сэм · He plays · Super Minds 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900;1000&display=swap" rel="stylesheet">
+<style>
+:root{
+  --leaf:#1F6F4A; --grass:#B8E986; --sun:#FFC93C; --sky:#EAF7FF; --tail:#E84A5F; --ink:#23303A; --paper:#FFFFFF; --ok:#2FA65A;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*,*::before,*::after{box-sizing:inherit;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Nunito','Noto Color Emoji',system-ui,sans-serif;color:var(--ink);
+  background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 62%,var(--grass) 62%,#9fd873 100%);min-height:100%;
+  -webkit-tap-highlight-color:transparent}
+.app{max-width:540px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 20px}
+button{font-family:inherit;cursor:pointer;border:none}
+button:focus-visible{outline:4px solid var(--sun);outline-offset:3px}
+.hidden{display:none!important}
+section{flex:1;display:flex;flex-direction:column}
+
+/* start */
+.title{font-size:38px;font-weight:1000;line-height:1.05;text-align:center;margin-top:8px}
+.title .s{color:var(--tail)}
+.lead{font-size:19px;font-weight:700;text-align:center;margin:10px auto 0;max-width:420px;line-height:1.35}
+.levels{display:flex;flex-direction:column;gap:14px;margin-top:22px}
+.lvl{background:var(--paper);border-radius:22px;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:14px;
+  box-shadow:0 5px 0 var(--leaf);font-size:22px;font-weight:900;color:var(--ink)}
+.lvl small{display:block;font-size:16px;font-weight:700;color:#5d6b75;margin-top:2px}
+.lvl .ic{font-size:36px}
+.lvl:active{transform:translateY(3px);box-shadow:0 2px 0 var(--leaf)}
+.stars-best{font-size:16px;margin-left:auto;white-space:nowrap}
+
+/* game */
+.top{display:flex;align-items:center;gap:10px}
+.back{background:var(--paper);border-radius:14px;font-size:20px;font-weight:900;padding:6px 12px;box-shadow:0 3px 0 #c9d6de}
+.bar{flex:1;height:14px;background:#fff;border-radius:10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--sun);transition:width .3s}
+.count{font-weight:900;font-size:18px;min-width:52px;text-align:right}
+
+.card{background:var(--paper);border-radius:26px;margin-top:16px;padding:18px 16px 20px;text-align:center;box-shadow:0 6px 0 #cfe3ef}
+.who{font-size:54px;line-height:1}
+.hint-who{font-size:17px;font-weight:800;color:#5d6b75;margin-top:4px;min-height:22px}
+.sentence{font-size:30px;font-weight:900;line-height:1.3;margin-top:10px}
+.slot{display:inline-block;min-width:96px;border-bottom:4px dashed #9aaab5;padding:0 6px;color:#9aaab5}
+.slot.filled{border-bottom-color:transparent;color:var(--ink)}
+.slot .end{color:var(--tail);display:inline-block}
+.slot .end.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(0) translateY(20px)}60%{transform:scale(1.5)}100%{transform:scale(1)}}
+.say{margin-top:12px;background:var(--sky);border-radius:14px;padding:6px 14px;font-size:18px;font-weight:800;color:var(--leaf)}
+
+.choices{display:flex;gap:12px;margin-top:16px}
+.ch{flex:1;background:var(--paper);border-radius:20px;padding:16px 8px;font-size:30px;font-weight:1000;color:var(--ink);box-shadow:0 5px 0 var(--leaf)}
+.ch .end{color:var(--tail)}
+.ch:active{transform:translateY(3px);box-shadow:0 2px 0 var(--leaf)}
+.ch.right{background:#DDF7E4;box-shadow:0 5px 0 var(--ok)}
+.ch.wrong{background:#FFE4E8;box-shadow:0 5px 0 var(--tail);animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* snake */
+.snake-zone{margin-top:auto;display:flex;align-items:flex-end;gap:8px;padding-top:14px}
+.snake{width:150px;flex:none;transform-origin:50% 90%}
+.snake.wiggle{animation:wig .7s ease}
+@keyframes wig{20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(5deg)}60%{transform:rotate(-3deg)}80%{transform:rotate(2deg)}}
+.bubble{position:relative;background:var(--paper);border-radius:20px;padding:12px 14px;font-size:19px;font-weight:800;line-height:1.3;margin-bottom:60px;flex:1;
+  box-shadow:0 4px 0 #cfe3ef}
+.bubble::before{content:"";position:absolute;left:-10px;bottom:16px;border:10px solid transparent;border-right-color:var(--paper);border-left:0}
+.bubble b{color:var(--tail)}
+.next{margin-top:14px;width:100%;background:var(--sun);border-radius:20px;padding:14px;font-size:24px;font-weight:1000;color:var(--ink);box-shadow:0 5px 0 #d99b00}
+.next:active{transform:translateY(3px);box-shadow:0 2px 0 #d99b00}
+
+/* finish */
+.finish{text-align:center;margin-top:24px}
+.big-stars{font-size:52px;letter-spacing:4px;margin:10px 0}
+.finish h2{font-size:40px;font-weight:1000}
+.finish p{font-size:20px;font-weight:700;margin-top:6px}
+.btns{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- START -->
+  <section id="start">
+    <h1 class="title">I play → He play<span class="s">s</span></h1>
+    <p class="lead">Змейка Сэм приклеивает хвостик <b style="color:var(--tail)">-s</b>. Ссс! 🐍<br>Он, она, оно — хвостик нужен. Я, ты, мы, они — не нужен.</p>
+    <div class="levels">
+      <button class="lvl" data-level="0"><span class="ic">🐍</span><span>Хвостик -s<small>play → plays, get → gets</small></span><span class="stars-best" id="best0"></span></button>
+      <button class="lvl" data-level="1"><span class="ic">🦊</span><span>Хитрые слова<small>has, goes, brushes, watches</small></span><span class="stars-best" id="best1"></span></button>
+    </div>
+    <div class="snake-zone">
+      <svg class="snake" id="snakeStart" viewBox="0 0 160 150" aria-hidden="true"></svg>
+      <div class="bubble">Привет! Я Сэм. Выбирай уровень, и поехали. <b>Ссс!</b></div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="top">
+      <button class="back" id="backBtn" aria-label="Назад к уровням">←</button>
+      <div class="bar"><i id="barFill"></i></div>
+      <div class="count" id="count">1/10</div>
+    </div>
+    <div class="card">
+      <div class="who" id="who">👦</div>
+      <div class="hint-who" id="hintWho"></div>
+      <div class="sentence" id="sentence"></div>
+      <button class="say" id="sayBtn">🔊 Послушать</button>
+    </div>
+    <div class="choices" id="choices"></div>
+    <button class="next hidden" id="nextBtn">Дальше</button>
+    <div class="snake-zone">
+      <svg class="snake" id="snakeGame" viewBox="0 0 160 150" aria-hidden="true"></svg>
+      <div class="bubble" id="bubble">Нужен хвостик или нет?</div>
+    </div>
+  </section>
+
+  <!-- FINISH -->
+  <section id="finish" class="hidden">
+    <div class="finish">
+      <h2>Well done!</h2>
+      <div class="big-stars" id="finStars"></div>
+      <p id="finText"></p>
+      <div class="btns">
+        <button class="next" id="againBtn">Ещё раз</button>
+        <button class="lvl" id="menuBtn" style="justify-content:center">К уровням</button>
+      </div>
+    </div>
+    <div class="snake-zone">
+      <svg class="snake" id="snakeFin" viewBox="0 0 160 150" aria-hidden="true"></svg>
+      <div class="bubble" id="finBubble">Ссс! Ты молодец!</div>
+    </div>
+  </section>
+</div>
+
+<script>
+// ---------- snake drawing ----------
+const SNAKE = `
+  <path d="M20 128 C 20 100, 70 110, 70 90 C 70 70, 30 78, 30 58 C 30 40, 60 36, 78 40"
+        fill="none" stroke="#3FAE5C" stroke-width="24" stroke-linecap="round"/>
+  <path d="M20 128 C 20 100, 70 110, 70 90 C 70 70, 30 78, 30 58 C 30 40, 60 36, 78 40"
+        fill="none" stroke="#FFC93C" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 14"/>
+  <ellipse cx="96" cy="38" rx="30" ry="24" fill="#3FAE5C"/>
+  <circle cx="88" cy="30" r="8" fill="#fff"/><circle cx="108" cy="30" r="8" fill="#fff"/>
+  <circle cx="90" cy="31" r="4" fill="#23303A"/><circle cx="110" cy="31" r="4" fill="#23303A"/>
+  <circle cx="80" cy="44" r="4" fill="#FF9EAA" opacity=".8"/><circle cx="116" cy="44" r="4" fill="#FF9EAA" opacity=".8"/>
+  <path d="M92 48 Q 98 53 104 48" fill="none" stroke="#23303A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M124 44 L 138 46 L 146 40 M138 46 L 146 52" fill="none" stroke="#E84A5F" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="140" cy="84" r="17" fill="#E84A5F"/>
+  <text x="140" y="92" text-anchor="middle" font-size="24" font-weight="900" fill="#fff" font-family="Nunito, sans-serif">s</text>`;
+['snakeStart','snakeGame','snakeFin'].forEach(id=>document.getElementById(id).innerHTML=SNAKE);
+
+// ---------- data (Super Minds 2, Unit 1 "My day") ----------
+// v: [base, stem, ending] ; ans: 0 = base form, 1 = s-form ; hint: who is this
+const LEVELS = [
+ [ // Level 1: regular -s
+  {who:'👦', subj:'He',      rest:'up at seven o\'clock.', v:['get','get','s'],  ans:1, h:'he = он'},
+  {who:'🙋', subj:'I',       rest:'in the park.',          v:['play','play','s'],ans:0, h:'I = я'},
+  {who:'👧', subj:'She',     rest:'in the park at five o\'clock.', v:['play','play','s'], ans:1, h:'she = она'},
+  {who:'👧👦', subj:'They', rest:'up at six o\'clock.',   v:['get','get','s'],  ans:0, h:'they = они'},
+  {who:'🐶', subj:'It',      rest:'with a ball.',          v:['play','play','s'],ans:1, h:'it = животное или вещь'},
+  {who:'👫', subj:'We',      rest:'in the park.',          v:['play','play','s'],ans:0, h:'we = мы'},
+  {who:'👨', subj:'My dad',  rest:'up at seven o\'clock.', v:['get','get','s'],  ans:1, h:'my dad = he'},
+  {who:'👉', subj:'You',     rest:'up at eight o\'clock.', v:['get','get','s'],  ans:0, h:'you = ты'},
+  {who:'🐱', subj:'The cat', rest:'in the garden.',        v:['play','play','s'],ans:1, h:'the cat = it'},
+  {who:'👩', subj:'My mum',  rest:'up at six o\'clock.',   v:['get','get','s'],  ans:1, h:'my mum = she'}
+ ],
+ [ // Level 2: tricky words
+  {who:'👧', subj:'She',     rest:'breakfast at seven o\'clock.', v:['have','ha','s'],   ans:1, h:'she = она'},
+  {who:'🙋', subj:'I',       rest:'breakfast at eight o\'clock.', v:['have','ha','s'],   ans:0, h:'I = я'},
+  {who:'👦', subj:'He',      rest:'to school at eight o\'clock.', v:['go','go','es'],    ans:1, h:'he = он'},
+  {who:'👫', subj:'We',      rest:'to school.',                   v:['go','go','es'],    ans:0, h:'we = мы'},
+  {who:'👧', subj:'She',     rest:'her teeth.',                   v:['brush','brush','es'], ans:1, h:'she = она'},
+  {who:'🙋', subj:'I',       rest:'my teeth.',                    v:['brush','brush','es'], ans:0, h:'I = я'},
+  {who:'👦', subj:'He',      rest:'TV at six o\'clock.',          v:['watch','watch','es'], ans:1, h:'he = он'},
+  {who:'👧👦', subj:'They', rest:'TV.',                          v:['watch','watch','es'], ans:0, h:'they = они'},
+  {who:'👦', subj:'Tom',     rest:'to bed at nine o\'clock.',     v:['go','go','es'],    ans:1, h:'Tom = he'},
+  {who:'👩', subj:'My mum',  rest:'lunch at one o\'clock.',       v:['have','ha','s'],   ans:1, h:'my mum = she'}
+ ]
+];
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const sForm = q => q.v[1]+q.v[2];
+const formHTML = (q,which) => which===1 ? `${q.v[1]}<span class="end">${q.v[2]}</span>` : q.v[0];
+const fullSentence = q => `${q.subj} ${q.ans?sForm(q):q.v[0]} ${q.rest}`;
+
+// voice
+let voice=null;
+function pickVoice(){ try{ const vs=speechSynthesis.getVoices(); voice = vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null; }catch(e){} }
+try{ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }catch(e){}
+function speak(t){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='en-GB'; u.rate=0.85; if(voice)u.voice=voice; speechSynthesis.speak(u);}catch(e){} }
+
+// hiss sound (filtered noise)
+let ac=null;
+function hiss(){ try{
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const len = ac.sampleRate*0.7, buf = ac.createBuffer(1,len,ac.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1);
+  const src=ac.createBufferSource(); src.buffer=buf;
+  const f=ac.createBiquadFilter(); f.type='highpass'; f.frequency.value=4500;
+  const g=ac.createGain(); const t=ac.currentTime;
+  g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.35,t+0.08); g.gain.linearRampToValueAtTime(0,t+0.7);
+  src.connect(f).connect(g).connect(ac.destination); src.start();
+}catch(e){} }
+function boop(){ try{
+  ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(), g=ac.createGain(), t=ac.currentTime;
+  o.type='sine'; o.frequency.setValueAtTime(260,t); o.frequency.linearRampToValueAtTime(180,t+.25);
+  g.gain.setValueAtTime(.2,t); g.gain.linearRampToValueAtTime(0,t+.3); o.connect(g).connect(ac.destination); o.start(); o.stop(t+.3);
+}catch(e){} }
+
+// best stars (per viewer, optional)
+function getBest(l){ try{ return +localStorage.getItem('sm2-snake-best-'+l)||0; }catch(e){ return 0; } }
+function setBest(l,v){ try{ if(v>getBest(l)) localStorage.setItem('sm2-snake-best-'+l,v); }catch(e){} }
+function showBest(){ [0,1].forEach(l=>{ const b=getBest(l); $('best'+l).textContent = b? '⭐'.repeat(b):''; }); }
+
+// ---------- game state ----------
+let level=0, list=[], idx=0, firstTry=0, tried=false, locked=false;
+
+function show(id){ ['start','game','finish'].forEach(s=>$(s).classList.toggle('hidden', s!==id)); window.scrollTo(0,0); }
+
+function startLevel(l){ level=l; list=shuffle(LEVELS[l]); idx=0; firstTry=0; show('game'); render(); }
+
+function render(){
+  const q=list[idx]; tried=false; locked=false;
+  $('who').textContent=q.who; $('hintWho').textContent='';
+  $('sentence').innerHTML=`${q.subj} <span class="slot" id="slot">?</span> ${q.rest}`;
+  $('count').textContent=`${idx+1}/${list.length}`;
+  $('barFill').style.width=(idx/list.length*100)+'%';
+  $('nextBtn').classList.add('hidden');
+  $('bubble').innerHTML = level===0 ? 'Нужен хвостик <b>-s</b> или нет?' : 'Хитрое слово! Какое выберешь?';
+  const opts=shuffle([0,1]);
+  $('choices').innerHTML='';
+  opts.forEach(w=>{
+    const b=document.createElement('button'); b.className='ch'; b.innerHTML=formHTML(q,w); b.dataset.w=w;
+    b.addEventListener('click',()=>choose(w,b)); $('choices').appendChild(b);
+  });
+}
+
+function wiggle(){ const s=$('snakeGame'); s.classList.remove('wiggle'); void s.offsetWidth; s.classList.add('wiggle'); }
+
+function choose(w,btn){
+  if(locked) return;
+  const q=list[idx];
+  if(w===q.ans){
+    locked=true; if(!tried) firstTry++;
+    btn.classList.add('right');
+    const slot=$('slot'); slot.classList.add('filled');
+    if(q.ans===1){
+      slot.innerHTML=`${q.v[1]}<span class="end pop">${q.v[2]}</span>`;
+      hiss(); wiggle();
+      $('bubble').innerHTML=`Ссс! Хвостик <b>-${q.v[2]}</b> на месте! Well done!`;
+    } else {
+      slot.textContent=q.v[0]; boop();
+      $('bubble').innerHTML=`Правильно! <b>${q.subj}</b> — хвостик не нужен. Сэм отдыхает 😌`;
+    }
+    $('hintWho').textContent=q.h;
+    setTimeout(()=>speak(fullSentence(q)),350);
+    $('nextBtn').classList.remove('hidden');
+    $('nextBtn').textContent = idx===list.length-1 ? 'Готово!' : 'Дальше';
+    $('nextBtn').focus({preventScroll:true});
+  } else {
+    tried=true; btn.classList.add('wrong'); btn.disabled=true;
+    $('hintWho').textContent=q.h;
+    $('bubble').innerHTML = q.ans===1
+      ? `Ой! Без хвостика звучит как робот 🤖 Подсказка: <b>${q.h}</b>`
+      : `Ссс… тут хвостик лишний! <b>${q.subj}</b> — без <b>-s</b>.`;
+  }
+}
+
+function next(){
+  idx++;
+  if(idx<list.length){ render(); return; }
+  $('barFill').style.width='100%';
+  const stars = firstTry>=9?3 : firstTry>=6?2 : 1;
+  setBest(level,stars);
+  $('finStars').textContent='⭐'.repeat(stars)+'☆'.repeat(3-stars);
+  $('finText').textContent=`С первой попытки: ${firstTry} из ${list.length}`;
+  $('finBubble').innerHTML = stars===3 ? 'Ссс! Супер! Все хвостики на месте!' : 'Ссс! Хорошо! Сыграем ещё раз?';
+  show('finish'); speak('Well done!');
+}
+
+// ---------- wiring ----------
+document.querySelectorAll('.levels .lvl').forEach(b=>b.addEventListener('click',()=>startLevel(+b.dataset.level)));
+$('nextBtn').addEventListener('click',next);
+$('sayBtn').addEventListener('click',()=>{
+  const q=list[idx];
+  speak(locked ? fullSentence(q) : `${q.subj} ... ${q.rest}`);
+});
+$('backBtn').addEventListener('click',()=>{ showBest(); show('start'); });
+$('againBtn').addEventListener('click',()=>startLevel(level));
+$('menuBtn').addEventListener('click',()=>{ showBest(); show('start'); });
+showBest();
+</script>
+</body>
+</html>
