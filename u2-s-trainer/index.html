@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Змейка S: he, she, it — тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Balsamiq+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EAF6EE; --card:#FFFFFF; --ink:#1D2B36; --muted:#55666F; --line:#CFE3D6; --chip:#F1F6F3;
+  --snake:#2FA84F; --snakeD:#1E7A37; --sun:#FFC93C; --yes:#2E9D47; --no:#E5484D; --q:#2F6FEB;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1F19; --card:#18302A; --ink:#EAF3EE; --muted:#A9BDB3; --line:#2A4A3E; --chip:#20392F;
+    --snake:#52D273; --snakeD:#8BE7A2; --yes:#4CC56A; --no:#FF6B6F; --q:#6E9BFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1F19; --card:#18302A; --ink:#EAF3EE; --muted:#A9BDB3; --line:#2A4A3E; --chip:#20392F;
+  --snake:#52D273; --snakeD:#8BE7A2; --yes:#4CC56A; --no:#FF6B6F; --q:#6E9BFF;
+  color-scheme: dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Andika","Comic Sans MS","Trebuchet MS",system-ui,sans-serif;font-size:20px;line-height:1.45}
+h1,h2,.btn,.step{font-family:"Balsamiq Sans","Comic Sans MS","Trebuchet MS",system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--q);outline-offset:3px}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:64px;height:84px;flex:none}
+.top h1{margin:0;font-size:38px;line-height:1.05}
+.top p{margin:2px 0 0;color:var(--muted);font-size:18px}
+.top .grow{flex:1;min-width:240px}
+.tools{display:flex;gap:8px;align-items:center}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:8px 14px;font-size:20px;display:flex;align-items:center;gap:6px}
+#stars{font-weight:700;min-width:1.5ch;display:inline-block}
+
+/* steps */
+.steps{display:flex;gap:8px;overflow-x:auto;padding:14px 2px 10px;scrollbar-width:thin}
+.step{flex:none;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 14px;font-size:18px;display:flex;align-items:center;gap:8px}
+.step b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--chip);font-size:16px}
+.step[aria-selected="true"]{border-color:var(--snake);background:var(--snake);color:#fff}
+.step[aria-selected="true"] b{background:#fff;color:var(--snakeD)}
+
+/* panels */
+.panel{display:none;background:var(--card);border:2px solid var(--line);border-radius:28px;padding:22px 22px 26px;margin-top:4px}
+.panel.active{display:block}
+.panel h2{margin:0 0 4px;font-size:30px}
+.panel .lead{margin:0 0 14px;color:var(--muted)}
+.prog{display:flex;gap:6px;margin:6px 0 14px}
+.prog i{flex:1;height:10px;border-radius:6px;background:var(--chip)}
+.prog i.done{background:var(--snake)}
+.prog i.cur{background:var(--sun)}
+
+/* the snake S */
+.s{color:var(--snake);font-weight:700;display:inline-block;transform-origin:50% 80%;animation:wig 1.6s ease-in-out infinite;text-shadow:0 0 0 currentColor}
+@keyframes wig{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg) translateY(-2px)}}
+
+/* sentences */
+.sent{font-size:36px;line-height:1.3;margin:10px 0;font-weight:700;text-align:center}
+.sent.small{font-size:28px}
+.gap{display:inline-block;min-width:3.2ch;border-bottom:4px dashed var(--muted);color:var(--muted);text-align:center}
+.say{border:0;background:var(--chip);border-radius:50%;width:48px;height:48px;font-size:24px;vertical-align:middle;margin-left:6px}
+
+.scene{display:flex;justify-content:center;align-items:center;gap:14px;font-size:84px;line-height:1;margin:6px 0 4px;min-height:96px}
+.scene .op{font-size:44px;color:var(--muted)}
+.badge{font-size:44px;width:70px;height:70px;border-radius:50%;display:grid;place-items:center;border:4px solid}
+.badge.yes{border-color:var(--yes)}
+.badge.no{border-color:var(--no)}
+
+.choices{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:14px 0 4px}
+.btn{border:3px solid var(--line);background:var(--chip);border-radius:20px;padding:12px 22px;font-size:28px;min-height:68px;transition:transform .12s}
+.btn:active{transform:scale(.96)}
+.btn:disabled{cursor:default}
+.btn.bad{border-color:var(--no);color:var(--no);opacity:.75;text-decoration:line-through}
+.btn.good{border-color:var(--yes);background:var(--yes);color:#fff}
+.btn.primary{background:var(--snake);border-color:var(--snake);color:#fff}
+.btn.wide{display:block;width:100%;text-align:left}
+.col{display:grid;gap:10px;max-width:640px;margin:14px auto 0}
+
+.tok{border:3px solid transparent;background:transparent;border-radius:14px;padding:2px 8px;font-weight:700;font-size:36px}
+.tok:hover{background:var(--chip);border-color:var(--line)}
+.tok.bad{border-color:var(--no);color:var(--no)}
+.tok.good{border-color:var(--yes);background:var(--yes);color:#fff}
+.toks{text-align:center;margin:14px 0}
+
+.fb{min-height:64px;margin-top:14px;border-radius:20px;padding:0;text-align:center;font-size:22px}
+.fb.ok,.fb.no{padding:14px 16px}
+.fb.ok{background:color-mix(in srgb,var(--yes) 14%,transparent);border:2px solid var(--yes)}
+.fb.no{background:color-mix(in srgb,var(--no) 12%,transparent);border:2px solid var(--no)}
+.fb .msg{margin-bottom:10px}
+.fb .sent{font-size:30px}
+
+.finish{text-align:center;padding:20px 0}
+.finish .big{font-size:96px}
+.finish p{font-size:28px;margin:6px 0 18px}
+
+/* intro */
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}
+.rule div{border-radius:20px;padding:12px 14px;border:3px solid;font-size:22px}
+.rule .p{border-color:var(--yes)} .rule .m{border-color:var(--no)} .rule .qq{border-color:var(--q)}
+.rule small{display:block;color:var(--muted);font-size:17px}
+.motto{font-family:"Balsamiq Sans",sans-serif;font-size:24px;text-align:center;background:var(--sun);color:#1D2B36;border-radius:20px;padding:12px 16px;margin:0 0 18px}
+.demo{border:3px dashed var(--line);border-radius:24px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.pr{border:3px solid var(--line);background:var(--chip);border-radius:16px;padding:6px 16px;font-size:26px;min-height:56px}
+.pr.third{border-color:var(--snake)}
+.pr[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mode{border:3px solid;border-radius:16px;padding:6px 16px;font-size:24px;min-height:56px;background:var(--card)}
+.mode.p{border-color:var(--yes)} .mode.m{border-color:var(--no)} .mode.qq{border-color:var(--q)}
+.mode[aria-pressed="true"].p{background:var(--yes);color:#fff}
+.mode[aria-pressed="true"].m{background:var(--no);color:#fff}
+.mode[aria-pressed="true"].qq{background:var(--q);color:#fff}
+.stagebox{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin-top:8px}
+#nest{width:110px;text-align:center;font-size:15px;color:var(--muted)}
+#nest .basket{font-size:48px;line-height:1}
+#nestSnake{display:inline-block;font-size:30px;font-weight:700;color:var(--snake);visibility:hidden}
+#nest.home #nestSnake{visibility:visible}
+#nest .zz{visibility:hidden}
+#nest.home .zz{visibility:visible}
+.answers{text-align:center;font-size:26px;color:var(--muted);min-height:40px}
+
+/* chant */
+.lines{display:grid;gap:6px;margin:12px 0}
+.line{font-size:28px;padding:8px 14px;border-radius:16px;border:2px solid transparent;display:flex;gap:12px;align-items:center}
+.line .who{font-size:30px;width:40px;text-align:center}
+.line.on{border-color:var(--sun);background:color-mix(in srgb,var(--sun) 30%,transparent)}
+.line.echo{border-color:var(--q);background:color-mix(in srgb,var(--q) 14%,transparent)}
+.verse-gap{height:8px}
+#chantStatus{text-align:center;font-size:24px;min-height:36px;font-family:"Balsamiq Sans",sans-serif}
+
+.particle{position:fixed;pointer-events:none;font-size:30px;z-index:50}
+.foot{color:var(--muted);font-size:16px;text-align:center;margin:18px 0 6px}
+
+@media (max-width:700px){
+  body{font-size:18px}
+  .top h1{font-size:30px}
+  .sent{font-size:28px} .tok{font-size:28px}
+  .btn{font-size:22px;min-height:58px}
+  .scene{font-size:64px}
+  .rule{grid-template-columns:1fr}
+  .line{font-size:22px}
+}
+@media (prefers-reduced-motion: reduce){
+  .s{animation:none}
+  .btn{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <svg class="logo" viewBox="0 0 64 84" aria-hidden="true">
+    <path d="M48 16 C34 2 10 8 14 26 C18 42 50 38 50 58 C50 78 20 82 12 68" fill="none" stroke="var(--snake)" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="44" cy="12" r="3.4" fill="#fff"/><circle cx="52" cy="15" r="3.4" fill="#fff"/>
+    <circle cx="44.6" cy="12.4" r="1.6" fill="#1D2B36"/><circle cx="52.6" cy="15.4" r="1.6" fill="#1D2B36"/>
+    <path d="M56 21 l7 3 m-7 -3 l6 -3" stroke="#E5484D" stroke-width="2.2" stroke-linecap="round"/>
+  </svg>
+  <div class="grow">
+    <h1>Змейка S</h1>
+    <p>He, she, it, does и doesn’t. Super Minds 2</p>
+  </div>
+  <div class="tools">
+    <span class="pill" title="Звёзды за ответы с первой попытки">⭐ <span id="stars">0</span></span>
+    <button class="pill" id="soundBtn" aria-pressed="true" title="Звук и голос">🔊</button>
+    <button class="pill" id="fsBtn" title="На весь экран">⛶</button>
+  </div>
+</header>
+
+<nav class="steps" role="tablist" aria-label="Упражнения">
+  <button class="step" role="tab" data-p="p0" aria-selected="true"><b>1</b>Знакомство</button>
+  <button class="step" role="tab" data-p="p1" aria-selected="false"><b>2</b>S или без S?</button>
+  <button class="step" role="tab" data-p="p2" aria-selected="false"><b>3</b>Likes или doesn’t like</button>
+  <button class="step" role="tab" data-p="p3" aria-selected="false"><b>4</b>Поймай ошибку</button>
+  <button class="step" role="tab" data-p="p4" aria-selected="false"><b>5</b>Does…? Yes / No</button>
+  <button class="step" role="tab" data-p="p5" aria-selected="false"><b>6</b>Собери вопрос</button>
+  <button class="step" role="tab" data-p="p6" aria-selected="false"><b>7</b>Кричалка</button>
+</nav>
+
+<!-- 1 intro -->
+<section class="panel active" id="p0" role="tabpanel">
+  <h2>Познакомься: это змейка S</h2>
+  <p class="lead">Она дружит только с <b>he, she, it</b>. И в предложении живёт <b>одна</b> змейка: или на глаголе, или в does / doesn’t.</p>
+  <div class="rule">
+    <div class="p">He like<span class="s">s</span> fish.<small>➕ змейка на глаголе</small></div>
+    <div class="m">He doe<span class="s">s</span>n’t like peas.<small>➖ змейка в doesn’t, глагол без S</small></div>
+    <div class="qq">Doe<span class="s">s</span> he like cheese?<small>❓ змейка в Does, глагол без S</small></div>
+  </div>
+  <p class="motto">Одна змейка на предложение! Есть does? Глагол без S.</p>
+
+  <div class="demo">
+    <div class="row" id="prRow"></div>
+    <div class="row">
+      <button class="mode p" data-m="+" aria-pressed="true">➕ любит</button>
+      <button class="mode m" data-m="-" aria-pressed="false">➖ не любит</button>
+      <button class="mode qq" data-m="?" aria-pressed="false">❓ вопрос</button>
+    </div>
+    <div class="stagebox">
+      <div class="scene" style="font-size:64px;margin:0">🍌</div>
+      <p class="sent" id="demoSent" style="margin:0"></p>
+      <div id="nest" class="home" aria-live="polite">
+        <div><span id="nestSnake">S</span> <span class="zz">💤</span></div>
+        <div class="basket">🧺</div>
+        <div class="zz">змейка спит</div>
+      </div>
+    </div>
+    <p class="answers" id="demoAns"></p>
+  </div>
+</section>
+
+<!-- 2 S or no S -->
+<section class="panel" id="p1" role="tabpanel">
+  <h2>S или без S?</h2>
+  <p class="lead">Кто это? Если he, she или it, змейка цепляется к глаголу.</p>
+  <div class="prog"></div><div class="stage"></div><div class="fb" aria-live="polite"></div>
+</section>
+
+<!-- 3 likes / doesn't like -->
+<section class="panel" id="p2" role="tabpanel">
+  <h2>Likes или doesn’t like?</h2>
+  <p class="lead">❤️ значит любит, ✖️ значит не любит. Выбери правильное предложение.</p>
+  <div class="prog"></div><div class="stage"></div><div class="fb" aria-live="polite"></div>
+</section>
+
+<!-- 4 catch the mistake -->
+<section class="panel" id="p3" role="tabpanel">
+  <h2>Поймай ошибку</h2>
+  <p class="lead">Нажми на слово с ошибкой. Если ошибки нет, нажми «Всё правильно».</p>
+  <div class="prog"></div><div class="stage"></div><div class="fb" aria-live="polite"></div>
+</section>
+
+<!-- 5 Does ... ? -->
+<section class="panel" id="p4" role="tabpanel">
+  <h2>Does…? Yes или No?</h2>
+  <p class="lead">Послушай вопрос, посмотри на картинку и ответь.</p>
+  <div class="prog"></div><div class="stage"></div><div class="fb" aria-live="polite"></div>
+</section>
+
+<!-- 6 build question -->
+<section class="panel" id="p5" role="tabpanel">
+  <h2>Собери вопрос</h2>
+  <p class="lead">Нажимай на слова по порядку. Осторожно: два слова лишние!</p>
+  <div class="prog"></div><div class="stage"></div><div class="fb" aria-live="polite"></div>
+</section>
+
+<!-- 7 chant -->
+<section class="panel" id="p6" role="tabpanel">
+  <h2>Кричалка змейки</h2>
+  <p class="lead">Слушаем, потом повторяем всем классом. В режиме «Эхо» после каждой строчки пауза для класса.</p>
+  <div class="row">
+    <button class="btn primary" id="chantListen">🎵 Слушать</button>
+    <button class="btn" id="chantEcho">🗣️ Эхо</button>
+    <button class="btn" id="chantStop">⏹ Стоп</button>
+  </div>
+  <p id="chantStatus" aria-live="polite"></p>
+  <div class="lines" id="lines"></div>
+</section>
+
+<p class="foot">Озвучка работает через голос браузера (лучше всего в Chrome, Edge, Safari).</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S='<span class="s">s</span>';
+const DOES='Doe'+S, does='doe'+S, DOESNT='doe'+S+'n’t';
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/’/g,"'");};
+
+/* ---------- sound + voice ---------- */
+let soundOn=true, AC=null, voice=null;
+function ac(){ if(!AC){ const C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } return AC; }
+function tone(freqs,dur,type,vol){
+  if(!soundOn) return; const a=ac(); if(!a) return;
+  dur=dur||0.11; type=type||'triangle'; vol=vol||0.16;
+  const t=a.currentTime;
+  freqs.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,t+i*dur);g.gain.exponentialRampToValueAtTime(0.001,t+i*dur+dur*1.6);
+    o.connect(g);g.connect(a.destination);o.start(t+i*dur);o.stop(t+i*dur+dur*1.7);});
+}
+const sfxRight=()=>tone([523,659,784]);
+const sfxWrong=()=>tone([196,165],0.16,'sawtooth',0.05);
+const sfxWin=()=>tone([523,659,784,1047,784,1047],0.12);
+function hiss(){
+  if(!soundOn) return; const a=ac(); if(!a) return;
+  const len=a.sampleRate*0.45, buf=a.createBuffer(1,len,a.sampleRate), d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src=a.createBufferSource(), f=a.createBiquadFilter(), g=a.createGain();
+  f.type='highpass'; f.frequency.value=3500; g.gain.value=0.12;
+  src.buffer=buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+}
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices();
+  voice=vs.find(v=>/en-GB/i.test(v.lang)&&/female|Serena|Kate|Libby|Sonia|Google UK English Female/i.test(v.name))
+     ||vs.find(v=>/en-GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged=pickVoice; }
+/* Словарь произношения: меняет только то, что ЧИТАЕТ голос, текст на экране не трогает.
+   doesn't -> "duzzent" (= /ˈdʌzənt/): браузерные голоса часто искажают слово doesn't. */
+const PRON=[
+  [/\bdoesn'?t\b/gi, 'duzzent']
+];
+const fixPron=t=>PRON.reduce((a,[re,rep])=>a.replace(re,rep), t.replace(/’/g,"'"));
+function speak(text,rate){
+  return new Promise(res=>{
+    if(!soundOn||!('speechSynthesis' in window)||!text){ res(false); return; }
+    try{
+      speechSynthesis.cancel();
+      const u=new SpeechSynthesisUtterance(fixPron(text));
+      u.lang='en-GB'; if(voice) u.voice=voice; u.rate=rate||0.85; u.pitch=1.1;
+      let done=false; const fin=()=>{ if(!done){done=true;res(true);} };
+      u.onend=fin; u.onerror=fin;
+      setTimeout(fin, 900+text.length*140);
+      speechSynthesis.speak(u);
+    }catch(e){ res(false); }
+  });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.say'); if(b) speak(b.dataset.t);});
+$('#soundBtn').onclick=function(){ soundOn=!soundOn; this.textContent=soundOn?'🔊':'🔇'; this.setAttribute('aria-pressed',soundOn); if(!soundOn&&'speechSynthesis' in window) speechSynthesis.cancel(); };
+$('#fsBtn').onclick=()=>{ if(document.fullscreenElement) document.exitFullscreen(); else if(document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); };
+
+/* ---------- stars + burst ---------- */
+let stars=0;
+function addStar(){ stars++; const el=$('#stars'); el.textContent=stars; if(!reduced&&el.animate) el.animate([{transform:'scale(1)'},{transform:'scale(1.8)'},{transform:'scale(1)'}],{duration:450}); }
+function burst(x,y){
+  if(reduced) return;
+  for(let i=0;i<12;i++){
+    const p=document.createElement('span'); p.className='particle'; p.textContent=rnd(['⭐','✨','🐍','🎉']);
+    p.style.left=x+'px'; p.style.top=y+'px'; document.body.appendChild(p);
+    const ang=Math.random()*Math.PI*2, dist=80+Math.random()*120;
+    const an=p.animate([{transform:'translate(-50%,-50%) scale(.6)',opacity:1},{transform:`translate(${Math.cos(ang)*dist-15}px,${Math.sin(ang)*dist-60}px) scale(1.1)`,opacity:0}],{duration:900+Math.random()*400,easing:'cubic-bezier(.2,.7,.3,1)'});
+    an.onfinish=()=>p.remove();
+  }
+}
+function shake(el){ if(!reduced&&el&&el.animate) el.animate([{transform:'translateX(0)'},{transform:'translateX(-8px)'},{transform:'translateX(8px)'},{transform:'translateX(-5px)'},{transform:'translateX(0)'}],{duration:350}); }
+const say=t=>`<button class="say" data-t="${t.replace(/"/g,'&quot;')}" aria-label="Послушать">🔊</button>`;
+
+/* ---------- data ---------- */
+const CH={
+  penny:{name:'Penny',pr:'she',e:'👧'},
+  tom:{name:'Tom',pr:'he',e:'👦'},
+  croc:{name:'The crocodile',pr:'it',e:'🐊'},
+  monkey:{name:'The monkey',pr:'it',e:'🐒'},
+  cat:{name:'The cat',pr:'it',e:'🐱'},
+  robot:{name:'The robot',pr:'it',e:'🤖'},
+  dog:{name:'The dog',pr:'it',e:'🐶'}
+};
+const FACTS=[
+  ['penny','like','fish','🐟',1],['penny','like','cheese','🧀',0],['penny','like','carrots','🥕',0],
+  ['tom','play','football','⚽',1],['tom','play','tennis','🎾',0],['tom','like','cake','🍰',1],
+  ['croc','like','hippos','🦛',0],['croc','like','snakes','🐍',0],['croc','like','polar bears','🐻‍❄️',1],['croc','swim','','🌊',1],
+  ['monkey','like','bananas','🍌',1],['monkey','climb','trees','🌳',1],['monkey','like','water','💧',0],
+  ['cat','like','milk','🥛',1],['cat','like','dogs','🐶',0],['cat','swim','','🌊',0],
+  ['robot','dance','','💃',1],['robot','sing','','🎤',0],['robot','like','ice cream','🍦',0],
+  ['dog','like','bones','🦴',1],['dog','run','','🏃',1],['dog','like','cats','🐱',0]
+].map(a=>({c:CH[a[0]],v:a[1],o:a[2],e:a[3],y:!!a[4]}));
+let lastF=null;
+const pickFact=()=>{let f;do{f=rnd(FACTS);}while(f===lastF);lastF=f;return f;};
+const low=n=>n.startsWith('The ')?'the'+n.slice(3):n;
+const ob=f=>f.o?' '+f.o:'';
+function posH(f){return `${f.c.name} ${f.v}${S}${ob(f)}.`;}
+function negH(f){return `${f.c.name} ${DOESNT} ${f.v}${ob(f)}.`;}
+function qH(f){return `${DOES} ${low(f.c.name)} ${f.v}${ob(f)}?`;}
+function ansH(f){return f.y?`Yes, ${f.c.pr} ${does}.`:`No, ${f.c.pr} ${DOESNT}.`;}
+function sceneH(f,mark){
+  const b=mark==='?'?'<span class="badge" style="border-color:var(--q)">❓</span>':`<span class="badge ${f.y?'yes':'no'}">${f.y?'❤️':'✖️'}</span>`;
+  return `<div class="scene"><span>${f.c.e}</span>${b}<span>${f.e}</span></div>`;
+}
+
+/* ---------- game engine ---------- */
+function makeGame(id,total,roundFn){
+  const sec=document.getElementById(id), stage=$('.stage',sec), fb=$('.fb',sec), prog=$('.prog',sec);
+  let n=0,score=0,miss=0,solved=false;
+  function drawProg(){ prog.innerHTML=Array.from({length:total},(_,i)=>`<i class="${i<n-1?'done':(i===n-1?'cur':'')}"></i>`).join(''); }
+  function next(){
+    if(n>=total){ finish(); return; }
+    n++; miss=0; solved=false; fb.className='fb'; fb.innerHTML=''; drawProg();
+    roundFn(stage,ctx,sec.classList.contains('active'));
+  }
+  const ctx={
+    right(html,sayText,el){
+      if(solved) return; solved=true;
+      if(miss===0){ score++; addStar(); }
+      sfxRight();
+      if(el){ el.classList.add('good'); const r=el.getBoundingClientRect(); burst(r.left+r.width/2,r.top+r.height/2); }
+      $$('button',stage).forEach(b=>b.disabled=true);
+      fb.className='fb ok';
+      fb.innerHTML=`<div class="msg">${html}</div><button class="btn primary next">${n>=total?'Финиш 🏁':'Дальше 🐍'}</button>`;
+      $('.next',fb).onclick=next;
+      setTimeout(()=>speak(sayText),350);
+    },
+    wrong(hint,el){
+      if(solved) return; miss++; sfxWrong();
+      if(el){ el.classList.add('bad'); el.disabled=true; shake(el); }
+      fb.className='fb no'; fb.innerHTML=`<div class="msg">${hint}</div>`;
+    }
+  };
+  function finish(){
+    prog.innerHTML=Array.from({length:total},()=>'<i class="done"></i>').join('');
+    fb.className='fb'; fb.innerHTML='';
+    const face=score===total?'🏆':score>=total*0.6?'🎉':'💪';
+    stage.innerHTML=`<div class="finish"><div class="big">${face}</div><p>С первой попытки: ${score} из ${total}</p><button class="btn primary again">Ещё раз</button></div>`;
+    sfxWin(); const r=stage.getBoundingClientRect(); burst(r.left+r.width/2,r.top+80);
+    $('.again',stage).onclick=start;
+  }
+  function start(){ n=0; score=0; next(); }
+  return {start, current:()=>stage};
+}
+
+/* ---------- 2: S or no S ---------- */
+const SUBJ=[
+  {t:'I',e:'🙋'},{t:'You',e:'👉'},{t:'We',e:'👫'},{t:'They',e:'👨‍👩‍👧'},
+  {t:'He',e:'👦',p:'he'},{t:'She',e:'👧',p:'she'},{t:'It',e:'🐶',p:'it'},
+  {t:'Penny',e:'👧',p:'she'},{t:'Tom',e:'👦',p:'he'},{t:'The monkey',e:'🐒',p:'it'},
+  {t:'Tom and Penny',e:'👦👧',hint:'Tom and Penny: их двое, это <b>they</b>. Змейка спит, без S!'},
+  {t:'My cats',e:'🐱🐱',hint:'My cats: кошек много, это <b>they</b>. Змейка спит, без S!'}
+];
+const VERBS=[
+  {v:'play',o:' football',e:'⚽'},{v:'swim',o:'',e:'🏊'},{v:'sing',o:'',e:'🎤'},{v:'dance',o:'',e:'💃'},
+  {v:'jump',o:'',e:'🦘'},{v:'run',o:'',e:'🏃'},{v:'climb',o:' trees',e:'🌳'},{v:'like',o:' ice cream',e:'🍦'}
+];
+function r1(stage,ctx){
+  const s=rnd(SUBJ), v=rnd(VERBS), third=!!s.p;
+  stage.innerHTML=`<div class="scene"><span>${s.e}</span><span class="op">+</span><span>${v.e}</span></div>
+   <p class="sent">${s.t} <span class="gap">?</span>${v.o}.</p>
+   <div class="choices"><button class="btn" data-k="0">${v.v}</button><button class="btn" data-k="1">${v.v}s</button></div>`;
+  $$('.choices .btn',stage).forEach(b=>b.onclick=()=>{
+    const pickS=b.dataset.k==='1';
+    const full=`${s.t} ${third?v.v+S:v.v}${v.o}.`;
+    if(pickS===third){
+      ctx.right(`<p class="sent">${full} ${say(plain(full))}</p>${third?`🐍 ${s.t.toLowerCase()===s.p?s.t:s.t+' = '+s.p}: змейка S на месте!`:`😴 ${s.t}: змейка спит, без S.`}`,plain(full),b);
+      if(third) hiss();
+    } else {
+      ctx.wrong(third?`<b>${s.t.toLowerCase()===s.p?s.t:s.t+' = '+s.p}</b>. Змейка S хочет на глагол: ${v.v}<b>s</b>!`:(s.hint||`<b>${s.t}</b>: змейка спит. Без S!`),b);
+    }
+  });
+}
+
+/* ---------- 3: likes / doesn't like ---------- */
+function r2(stage,ctx){
+  const f=pickFact(), n=f.c.name, pr=f.c.pr;
+  const opts=f.y
+    ? [{t:`${n} ${f.v}s${ob(f)}.`,k:'ok'},{t:`${n} ${f.v}${ob(f)}.`,k:'nos'},{t:`${n} doesn’t ${f.v}${ob(f)}.`,k:'mean'}]
+    : [{t:`${n} doesn’t ${f.v}${ob(f)}.`,k:'ok'},{t:`${n} doesn’t ${f.v}s${ob(f)}.`,k:'dbl'},{t:`${n} ${f.v}s${ob(f)}.`,k:'mean'}];
+  stage.innerHTML=sceneH(f)+`<div class="col">${shuffle(opts).map(o=>`<button class="btn wide" data-k="${o.k}">${o.t}</button>`).join('')}</div>`;
+  $$('.col .btn',stage).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k, good=f.y?posH(f):negH(f);
+    if(k==='ok') ctx.right(`<p class="sent small">${good} ${say(plain(good))}</p>${f.y?'🐍 Змейка на глаголе!':'🐍 Змейка спряталась в doesn’t, глагол без S!'}`,plain(good),b);
+    else if(k==='nos') ctx.wrong(`Ой, змейка S потерялась! ${n} = <b>${pr}</b>, значит ${f.v}<b>s</b>.`,b);
+    else if(k==='dbl') ctx.wrong(`Две змейки в одном предложении? Так не бывает! S уже живёт в doe<b>s</b>n’t, глагол без S.`,b);
+    else ctx.wrong(f.y?'Посмотри на картинку: ❤️ значит любит!':'Посмотри на картинку: ✖️ значит не любит!',b);
+  });
+}
+
+/* ---------- 4: catch the mistake ---------- */
+function r3(stage,ctx){
+  const f=pickFact(), n=f.c.name, l=low(n), pr=f.c.pr, o=f.o;
+  const types=['ok_pos','ok_neg','ok_q','e_nos','e_dbl','e_qs','e_dont','e_do','e_nos','e_dbl','e_qs'];
+  const t=rnd(types);
+  let toks,wrong=-1,fix='',hint='',end='.';
+  const tail=a=>o?a.concat([o]):a;
+  switch(t){
+    case 'ok_pos': toks=tail([n,f.v+'s']); fix=posH(f); break;
+    case 'ok_neg': toks=tail([n,'doesn’t',f.v]); fix=negH(f); break;
+    case 'ok_q': toks=tail(['Does',l,f.v]); end='?'; fix=qH(f); break;
+    case 'e_nos': toks=tail([n,f.v]); wrong=1; fix=posH(f); hint=`Змейка S потерялась! ${n} = ${pr}: ${f.v}<b>s</b>.`; break;
+    case 'e_dbl': toks=tail([n,'doesn’t',f.v+'s']); wrong=2; fix=negH(f); hint='Лишняя змейка! S уже живёт в doesn’t, а глагол без S.'; break;
+    case 'e_qs': toks=tail(['Does',l,f.v+'s']); end='?'; wrong=2; fix=qH(f); hint='Лишняя змейка! S уже живёт в Does, а глагол без S.'; break;
+    case 'e_dont': toks=tail([n,'don’t',f.v]); wrong=1; fix=negH(f); hint=`${n} = ${pr}. Нужно doe<b>s</b>n’t, со змейкой!`; break;
+    case 'e_do': toks=tail(['Do',l,f.v]); end='?'; wrong=0; fix=qH(f); hint=`Для ${pr} нужно Doe<b>s</b>, со змейкой!`; break;
+  }
+  stage.innerHTML=`<div class="toks">${toks.map((w,i)=>`<button class="tok" data-i="${i}">${w}${i===toks.length-1?end:''}</button>`).join(' ')}</div>
+    <div class="choices"><button class="btn" data-ok="1">✅ Всё правильно</button></div>`;
+  $$('.tok',stage).forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.i;
+    if(i===wrong) ctx.right(`${hint}<p class="sent small">${fix} ${say(plain(fix))}</p>`,plain(fix),b);
+    else ctx.wrong(wrong<0?'Здесь всё правильно! Проверь ещё раз.':'Не здесь. Ищи там, где живёт змейка: глагол или do / does.',b);
+  });
+  $('[data-ok]',stage).onclick=function(){
+    if(wrong<0) ctx.right(`Да, всё правильно! 🐍 Одна змейка на месте.<p class="sent small">${fix} ${say(plain(fix))}</p>`,plain(fix),this);
+    else ctx.wrong('Хм, тут прячется ошибка! Посмотри на глагол и на do / does.',this);
+  };
+}
+
+/* ---------- 5: Does ... ? Yes / No ---------- */
+function r4(stage,ctx,active){
+  const f=pickFact(), pr=f.c.pr, q=qH(f);
+  const opts=[{t:`Yes, ${pr} does.`,k:'yes'},{t:`No, ${pr} doesn’t.`,k:'no'},{t:f.y?`Yes, ${pr} do.`:`No, ${pr} don’t.`,k:'do'}];
+  stage.innerHTML=sceneH(f)+`<p class="sent">${q} ${say(plain(q))}</p>
+    <div class="choices">${shuffle(opts).map(o=>`<button class="btn" data-k="${o.k}">${o.t}</button>`).join('')}</div>`;
+  if(active) setTimeout(()=>speak(plain(q)),300);
+  $$('.choices .btn',stage).forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k, a=ansH(f);
+    if((k==='yes'&&f.y)||(k==='no'&&!f.y)) ctx.right(`<p class="sent small">${q}<br>${a} ${say(plain(q)+' '+plain(a))}</p>`,plain(a),b);
+    else if(k==='do') ctx.wrong(`Спросили с Doe<b>s</b>? Отвечаем тоже с змейкой: <b>does / doesn’t</b>!`,b);
+    else ctx.wrong(f.y?'Посмотри на картинку: ❤️ значит Yes!':'Посмотри на картинку: ✖️ значит No!',b);
+  });
+}
+
+/* ---------- 6: build the question ---------- */
+function r5(stage,ctx){
+  const f=pickFact(), l=low(f.c.name), pr=f.c.pr;
+  const endV=f.o?'':'?';
+  const target=['Does',l,f.v+endV].concat(f.o?[f.o+'?']:[]);
+  const tiles=shuffle(target.concat(['Do',f.v+'s'+endV]));
+  stage.innerHTML=sceneH(f)+`
+    <div class="toks" id="ans" style="min-height:70px;border-bottom:4px dashed var(--line)"></div>
+    <div class="choices" id="pool">${tiles.map((w,i)=>`<button class="btn" data-i="${i}">${w}</button>`).join('')}</div>`;
+  const ans=$('#ans',stage), pool=$('#pool',stage);
+  let picked=[];
+  function draw(){
+    ans.innerHTML=picked.map((i,j)=>`<button class="tok" data-j="${j}">${tiles[i]}</button>`).join(' ');
+    $$('.btn',pool).forEach(b=>{ b.disabled=picked.includes(+b.dataset.i); b.style.visibility=b.disabled?'hidden':'visible'; });
+    $$('.tok',ans).forEach(b=>b.onclick=()=>{ picked.splice(+b.dataset.j,1); draw(); });
+  }
+  $$('.btn',pool).forEach(b=>b.onclick=()=>{
+    picked.push(+b.dataset.i); draw();
+    if(picked.length===target.length){
+      const words=picked.map(i=>tiles[i]);
+      if(words.join('|')===target.join('|')){
+        const q=qH(f), a=ansH(f);
+        $$('.btn',pool).forEach(x=>x.style.visibility='hidden');
+        ctx.right(`<p class="sent small">${q}<br>${a} ${say(plain(q)+' '+plain(a))}</p>${f.y?'Картинка говорит: ❤️':'Картинка говорит: ✖️'}`,plain(q)+' '+plain(a),ans);
+      } else {
+        let h='Порядок такой: <b>Does</b>, потом <b>кто?</b>, потом <b>что делает?</b>';
+        if(words.includes('Do')) h=`<b>Do</b> для I, you, we, they. Для ${pr} нужно Doe<b>s</b>!`;
+        else if(words.some(w=>w.replace('?','')===f.v+'s')) h='Две змейки! S уже живёт в Does, а глагол без S.';
+        ctx.wrong(h,null); shake(ans);
+        setTimeout(()=>{ picked=[]; draw(); },1300);
+      }
+    }
+  });
+  draw();
+}
+
+/* ---------- intro demo ---------- */
+const PRS=['I','you','we','they','he','she','it'], THIRD=['he','she','it'];
+const ANS={I:'you',you:'I',we:'you',they:'they',he:'he',she:'she',it:'it'};
+let dPr='he', dMode='+';
+const cap=p=>p==='I'?'I':p[0].toUpperCase()+p.slice(1);
+$('#prRow').innerHTML=PRS.map(p=>`<button class="pr ${THIRD.includes(p)?'third':''}" data-p="${p}" aria-pressed="${p===dPr}">${p}</button>`).join('');
+function demoHTML(){
+  const t=THIRD.includes(dPr), P=cap(dPr);
+  if(dMode==='+') return `${P} like${t?S:''} bananas.`;
+  if(dMode==='-') return `${P} ${t?DOESNT:'don’t'} like bananas.`;
+  return `${t?DOES:'Do'} ${dPr} like bananas?`;
+}
+function rectOf(el){ return el.getBoundingClientRect(); }
+function renderDemo(animate){
+  const sent=$('#demoSent'), nest=$('#nest'), ns=$('#nestSnake');
+  const old=$('.s',sent);
+  const from=old?rectOf(old):rectOf(ns);
+  sent.innerHTML=demoHTML();
+  const t=THIRD.includes(dPr);
+  nest.classList.toggle('home',!t);
+  const nw=$('.s',sent);
+  const mover=nw||ns, to=rectOf(mover);
+  if(animate&&!reduced&&mover.animate){
+    const dx=from.left-to.left, dy=from.top-to.top;
+    if(Math.abs(dx)+Math.abs(dy)>2){
+      mover.animate([{transform:`translate(${dx}px,${dy}px) scale(1.4)`},{transform:`translate(${dx/2}px,${dy/2-50}px) scale(1.8) rotate(180deg)`,offset:.5},{transform:'translate(0,0) scale(1)'}],{duration:700,easing:'ease-in-out'});
+      hiss();
+    }
+  }
+  const a=ANS[dPr];
+  $('#demoAns').innerHTML=dMode==='?'?`Yes, ${a} ${t?does:'do'}. &nbsp; No, ${a} ${t?DOESNT:'don’t'}.`:(t?'🐍 Змейка в предложении!':'😴 I, you, we, they: змейка спит в корзинке.');
+  if(animate) speak(plain(demoHTML())+(dMode==='?'?' '+plain($('#demoAns').innerHTML.replace('&nbsp;',' ')):''));
+}
+$$('#prRow .pr').forEach(b=>b.onclick=()=>{ dPr=b.dataset.p; $$('#prRow .pr').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderDemo(true); });
+$$('.mode').forEach(b=>b.onclick=()=>{ dMode=b.dataset.m; $$('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b)); renderDemo(true); });
+
+/* ---------- chant ---------- */
+const CHANT=[
+  ['👦','Tom, Tom, what does he like?'],
+  ['👦','He likes football, he likes his bike!'],
+  ['👦','Does he like snakes? No, he doesn’t!'],
+  ['👦','Does he like cake? Yes, he does!'],
+  null,
+  ['👧','Penny, Penny, what does she like?'],
+  ['👧','She likes fish and her yellow kite!'],
+  ['👧','Does she like cheese? No, she doesn’t!'],
+  ['👧','Does she like fish? Yes, she does!'],
+  null,
+  ['🐊','Croc, Croc, what does it like?'],
+  ['🐊','It likes polar bears, white, white, white!'],
+  ['🐊','Does it like hippos? No, it doesn’t!'],
+  ['🐊','Does it like polar bears? Yes, it does!'],
+  null,
+  ['🐍','He, she, it: S, S, S!'],
+  ['🐍','Does or doesn’t? The S is in DOES!']
+];
+function snakeLine(t){
+  return t.replace(/\b(D|d)oes(n’t)?\b/g,(m,d,nt)=>`${d}oe${S}${nt||''}`)
+          .replace(/\bDOES\b/,'DOE'+S)
+          .replace(/\b(like|play)s\b/g,(m,v)=>v+S)
+          .replace(/: S, S, S!/,`: ${S}, ${S}, ${S}!`);
+}
+$('#lines').innerHTML=CHANT.map((c,i)=>c?`<div class="line" data-i="${i}"><span class="who">${c[0]}</span><span>${snakeLine(c[1])}</span></div>`:'<div class="verse-gap"></div>').join('');
+let chantRun=0;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function playChant(echo){
+  const my=++chantRun; const st=$('#chantStatus');
+  for(let i=0;i<CHANT.length;i++){
+    if(my!==chantRun) return;
+    if(!CHANT[i]){ await wait(500); continue; }
+    const el=$(`.line[data-i="${i}"]`);
+    $$('.line').forEach(x=>x.classList.remove('on','echo'));
+    el.classList.add('on'); el.scrollIntoView({block:'nearest',behavior:reduced?'auto':'smooth'});
+    st.textContent='🎧 Слушаем…';
+    const ok=await speak(CHANT[i][1],0.9);
+    if(!ok) await wait(1800);
+    if(my!==chantRun) return;
+    if(echo){
+      el.classList.remove('on'); el.classList.add('echo'); st.textContent='🗣️ Ваша очередь! Повторяем!';
+      tone([660],0.08);
+      await wait(1200+CHANT[i][1].length*85);
+    }
+  }
+  if(my===chantRun){ $$('.line').forEach(x=>x.classList.remove('on','echo')); st.textContent='🎉 Молодцы! Ещё раз?'; sfxWin(); }
+}
+$('#chantListen').onclick=()=>playChant(false);
+$('#chantEcho').onclick=()=>playChant(true);
+$('#chantStop').onclick=()=>{ chantRun++; if('speechSynthesis' in window) speechSynthesis.cancel(); $$('.line').forEach(x=>x.classList.remove('on','echo')); $('#chantStatus').textContent=''; };
+
+/* ---------- games + tabs ---------- */
+const games={p1:makeGame('p1',10,r1),p2:makeGame('p2',8,r2),p3:makeGame('p3',8,r3),p4:makeGame('p4',8,r4),p5:makeGame('p5',6,r5)};
+Object.values(games).forEach(g=>g.start());
+renderDemo(false);
+$$('.step').forEach(b=>b.onclick=()=>{
+  $$('.step').forEach(x=>x.setAttribute('aria-selected',x===b));
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.p));
+  if(b.dataset.p!=='p6') $('#chantStop').click();
+  if(b.dataset.p==='p0') renderDemo(false);
+  if(b.dataset.p==='p4'){ const s=$('#p4 .stage .say'); if(s) speak(s.dataset.t); }
+});
+window.__zmeyka={FACTS,games,demoHTML};
+})();
+</script>
+</body>
+</html>
