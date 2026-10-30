@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where we live — SM2 Unit 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grass:#EAF4E3; --panel:#FFFFFF; --ink:#1F2A1F; --muted:#56664F;
+  --road:#3A3F44; --sign:#FFD23F; --signInk:#2B2400;
+  --ok:#2E8B3D; --okBg:#E3F5E1; --bad:#D2462A; --badBg:#FDE7E1;
+  --line:#CFE0C5; --back:#FFF7D6;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --grass:#14221A; --panel:#1E3226; --ink:#EAF2E6; --muted:#A9BBA2;
+    --road:#0E1215; --sign:#FFD23F; --signInk:#2B2400;
+    --ok:#6FD27B; --okBg:#1F3D25; --bad:#FF8A6E; --badBg:#45231B;
+    --line:#2E4A37; --back:#3A3417;
+    color-scheme: dark;
+  }
+}
+*{box-sizing:border-box}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--grass);color:var(--ink);
+  font-family:"Andika","Trebuchet MS","Segoe UI",system-ui,sans-serif;font-size:19px;line-height:1.45}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--sign);outline-offset:3px}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 48px}
+
+header{padding:28px 0 18px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.unit{background:var(--sign);color:var(--signInk);font-weight:700;font-size:44px;line-height:1;
+  width:72px;height:72px;border-radius:50%;display:grid;place-items:center;border:4px solid var(--ink)}
+h1{margin:0;font-size:clamp(38px,7vw,60px);line-height:1;letter-spacing:-.5px}
+header p{margin:4px 0 0;color:var(--muted);font-size:17px}
+
+/* road navigation */
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--road);border-radius:14px;
+  padding:10px 10px 16px;display:flex;gap:8px;overflow-x:auto;
+  background-image:repeating-linear-gradient(90deg,var(--sign) 0 26px,transparent 26px 46px);
+  background-size:100% 4px;background-repeat:no-repeat;background-position:0 calc(100% - 6px)}
+nav button{flex:0 0 auto;border:0;background:transparent;color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;font-size:17px;white-space:nowrap}
+nav button[aria-selected="true"]{background:var(--sign);color:var(--signInk)}
+
+section{display:none;padding-top:22px}
+section.active{display:block}
+h2{margin:0 0 2px;font-size:30px}
+.hint{margin:0 0 18px;color:var(--muted)}
+
+/* flashcards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.card{perspective:900px;height:230px}
+.inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.card.flipped .inner{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;
+  border:3px solid var(--line);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center}
+.face.back{transform:rotateY(180deg);background:var(--back)}
+.emoji{font-size:72px;line-height:1.1}
+.word{font-size:25px;font-weight:700;margin-top:6px}
+.desc{font-size:18px;line-height:1.35}
+.ru{font-size:16px;color:var(--muted);margin-top:8px;display:none}
+.ru.show{display:block}
+.speak{position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:20px}
+.rubtn{position:absolute;top:10px;left:10px;width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);background:var(--sign);color:var(--signInk);font-weight:700;font-size:15px}
+
+/* exercises */
+.box{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px;color:var(--muted);font-weight:700}
+.bigspeak{display:block;margin:6px auto 18px;width:110px;height:110px;border-radius:50%;border:4px solid var(--ink);background:var(--sign);color:var(--signInk);font-size:48px}
+.prompt{font-size:24px;font-weight:700;text-align:center;margin:4px 0 16px}
+.prompt .small{display:block;font-size:17px;font-weight:400;color:var(--muted)}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{border:3px solid var(--line);background:var(--panel);border-radius:14px;padding:14px;font-size:20px;font-weight:700;min-height:64px}
+.opt.emo{font-size:56px;padding:8px}
+.opt.txt{font-weight:400;text-align:left}
+.opt.ok{border-color:var(--ok);background:var(--okBg)}
+.opt.bad{border-color:var(--bad);background:var(--badBg)}
+.opt:disabled{cursor:default}
+.fb{margin-top:16px;padding:12px 14px;border-radius:12px;display:none;font-size:18px}
+.fb.show{display:block}
+.fb.ok{background:var(--okBg);border-left:6px solid var(--ok)}
+.fb.bad{background:var(--badBg);border-left:6px solid var(--bad)}
+.next{margin-top:14px;border:0;background:var(--road);color:#fff;border-radius:12px;padding:12px 22px;font-weight:700;display:none}
+.next.show{display:inline-block}
+.done{text-align:center;padding:20px}
+.done .emoji{font-size:80px}
+
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.col{display:flex;flex-direction:column;gap:10px}
+.m{border:3px solid var(--line);background:var(--panel);border-radius:14px;padding:10px;font-size:20px;font-weight:700;min-height:62px}
+.m.pic{font-size:40px;padding:4px}
+.m.sel{border-color:var(--sign);box-shadow:0 0 0 3px var(--sign)}
+.m.gone{opacity:.25;border-color:var(--ok);background:var(--okBg)}
+.m.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.inner{transition:none}.m.shake{animation:none}}
+@media (max-width:520px){.opt.emo{font-size:44px}.card{height:240px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="unit">3</div>
+  <div><h1>Where we live</h1><p>Places in town. Слова юнита 3</p></div>
+</header>
+
+<nav role="tablist">
+  <button role="tab" data-t="cards" aria-selected="true">1 Cards</button>
+  <button role="tab" data-t="listen" aria-selected="false">2 Listen</button>
+  <button role="tab" data-t="match" aria-selected="false">3 Match</button>
+  <button role="tab" data-t="where" aria-selected="false">4 Where do I go?</button>
+  <button role="tab" data-t="why" aria-selected="false">5 Why do I go there?</button>
+</nav>
+
+<section id="cards" class="active">
+  <h2>Cards</h2>
+  <p class="hint">Нажми на карточку, чтобы перевернуть. 🔊 — послушать. RU — перевод.</p>
+  <div class="cards" id="cardGrid"></div>
+</section>
+
+<section id="listen">
+  <h2>Listen and choose</h2>
+  <p class="hint">Нажми 🔊, послушай слово и выбери картинку.</p>
+  <div class="box" id="listenBox"></div>
+</section>
+
+<section id="match">
+  <h2>Match</h2>
+  <p class="hint">Нажми на слово, потом на картинку.</p>
+  <div class="box" id="matchBox"></div>
+</section>
+
+<section id="where">
+  <h2>Where do I go?</h2>
+  <p class="hint">Прочитай (или послушай) и выбери место.</p>
+  <div class="box" id="whereBox"></div>
+</section>
+
+<section id="why">
+  <h2>Why do I go there?</h2>
+  <p class="hint">Посмотри на место и выбери подходящее предложение.</p>
+  <div class="box" id="whyBox"></div>
+</section>
+</div>
+
+<script>
+const W = [
+ {en:"train station", e:"🚉", ru:"вокзал (железнодорожная станция)", d:"I go there to go far away.", dr:"Я хожу туда, чтобы уехать далеко."},
+ {en:"hospital", e:"🏥", ru:"больница", d:"I go there to see a doctor.", dr:"Я хожу туда к врачу."},
+ {en:"cinema", e:"🎬", ru:"кинотеатр", d:"I go there to watch films.", dr:"Я хожу туда смотреть фильмы."},
+ {en:"playground", e:"🛝", ru:"детская площадка", d:"I go there to go on the slide.", dr:"Я хожу туда кататься с горки."},
+ {en:"café", e:"☕", ru:"кафе", d:"I go there to drink hot chocolate.", dr:"Я хожу туда пить горячий шоколад."},
+ {en:"shop", e:"🛍️", ru:"магазин", d:"I go there to buy toys.", dr:"Я хожу туда покупать игрушки."},
+ {en:"street", e:"🛣️", ru:"улица", d:"I go there to see cars.", dr:"Я хожу туда смотреть на машины."},
+ {en:"bus stop", e:"🚏", ru:"автобусная остановка", d:"I go there to wait.", dr:"Я хожу туда ждать."},
+ {en:"park", e:"🌳", ru:"парк", d:"I go there to see trees.", dr:"Я хожу туда смотреть на деревья."},
+ {en:"school", e:"🏫", ru:"школа", d:"I go there to learn.", dr:"Я хожу туда учиться."},
+ {en:"swimming pool", e:"🏊", ru:"бассейн", d:"I go there to jump in the water.", dr:"Я хожу туда прыгать в воду."}
+];
+const $ = s => document.querySelector(s);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (w,n) => shuffle([w, ...shuffle(W.filter(x=>x!==w)).slice(0,n-1)]);
+const ruShort = w => w.ru.split(" (")[0];
+
+/* speech */
+let voice=null;
+function loadVoice(){
+  const vs = speechSynthesis.getVoices();
+  voice = vs.find(v=>/en-GB/i.test(v.lang)) || vs.find(v=>/^en/i.test(v.lang)) || null;
+}
+if('speechSynthesis' in window){ loadVoice(); speechSynthesis.onvoiceschanged = loadVoice; }
+function speak(t){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  if(voice) u.voice = voice;
+  u.lang = voice ? voice.lang : "en-GB"; u.rate = .85;
+  speechSynthesis.speak(u);
+}
+
+/* tabs */
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll("nav button").forEach(x=>x.setAttribute("aria-selected", x===b));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("active", s.id===b.dataset.t));
+  speechSynthesis && speechSynthesis.cancel();
+});
+
+/* 1 cards */
+const grid = $("#cardGrid");
+W.forEach(w=>{
+  const c = document.createElement("div"); c.className="card";
+  c.innerHTML = `<div class="inner">
+    <div class="face front"><button class="speak" aria-label="Listen">🔊</button>
+      <div class="emoji">${w.e}</div><div class="word">${w.en}</div></div>
+    <div class="face back"><button class="rubtn" aria-label="Russian">RU</button><button class="speak" aria-label="Listen">🔊</button>
+      <div class="word" style="font-size:21px;margin:0 0 6px">${w.en}</div>
+      <div class="desc">${w.d}</div>
+      <div class="ru"><b>${w.ru}</b><br>${w.dr}</div></div></div>`;
+  c.onclick = () => c.classList.toggle("flipped");
+  const [s1,s2] = c.querySelectorAll(".speak");
+  s1.onclick = e => { e.stopPropagation(); speak(w.en); };
+  s2.onclick = e => { e.stopPropagation(); speak(w.en + ". " + w.d); };
+  c.querySelector(".rubtn").onclick = e => { e.stopPropagation(); c.querySelector(".ru").classList.toggle("show"); };
+  grid.appendChild(c);
+});
+
+/* generic quiz engine */
+function quiz(box, cfg){
+  let order, i, score, firstTry;
+  function start(){ order = shuffle(W); i=0; score=0; render(); }
+  function render(){
+    if(i>=order.length){ return finish(); }
+    const w = order[i]; firstTry = true;
+    const opts = pick(w, cfg.n);
+    box.innerHTML = `<div class="top"><span>${i+1} / ${order.length}</span><span>⭐ ${score}</span></div>
+      ${cfg.head(w)}
+      <div class="opts ${cfg.cls||""}">${opts.map((o,k)=>`<button class="opt ${cfg.optCls||""}" data-k="${k}">${cfg.opt(o)}</button>`).join("")}</div>
+      <div class="fb"></div><button class="next">Next ▶</button>`;
+    const sb = box.querySelector(".bigspeak, .speakline");
+    if(sb) sb.onclick = () => speak(cfg.say(w));
+    const fb = box.querySelector(".fb"), nx = box.querySelector(".next");
+    box.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+      const o = opts[+b.dataset.k];
+      if(o===w){
+        if(firstTry) score++;
+        b.classList.add("ok");
+        box.querySelectorAll(".opt").forEach(x=>x.disabled=true);
+        fb.className="fb show ok"; fb.innerHTML = cfg.okMsg(w, firstTry);
+        box.querySelector(".top span:last-child").textContent = "⭐ "+score;
+        nx.classList.add("show"); nx.focus();
+      } else {
+        firstTry = false; b.classList.add("bad"); b.disabled = true;
+        fb.className="fb show bad"; fb.innerHTML = cfg.badMsg(w, o);
+      }
+    });
+    nx.onclick = () => { i++; render(); if(cfg.auto && i<order.length) speak(cfg.say(order[i])); };
+  }
+  function finish(){
+    const msg = score===order.length ? "Отлично! Все ответы верные с первой попытки." :
+      score>=order.length-3 ? "Хорошо! Почти всё верно. Повтори слова, где ошибся." :
+      "Неплохо! Посмотри ещё раз карточки и попробуй снова.";
+    box.innerHTML = `<div class="done"><div class="emoji">🏆</div>
+      <p class="prompt">${score} / ${order.length}<span class="small">${msg}</span></p>
+      <button class="next show">Ещё раз ↻</button></div>`;
+    box.querySelector(".next").onclick = start;
+  }
+  start();
+}
+
+/* 2 listen */
+quiz($("#listenBox"), {
+  n:4, optCls:"emo", auto:true,
+  head: () => `<button class="bigspeak" aria-label="Listen">🔊</button>`,
+  say: w => w.en,
+  opt: o => o.e,
+  okMsg: (w,f) => `${f?"Верно!":"Теперь верно!"} <b>${w.en}</b> — ${ruShort(w)}.`,
+  badMsg: (w,o) => `Не совсем. Это ${o.e} — <b>${o.en}</b> (${ruShort(o)}). Нажми 🔊 и послушай ещё раз.`
+});
+
+/* 4 where do I go: description → place */
+quiz($("#whereBox"), {
+  n:4,
+  head: w => `<p class="prompt">“${w.d}”<span class="small"><button class="speakline opt" style="min-height:0;padding:6px 14px;font-size:17px;margin-top:8px">🔊 Listen</button></span></p>`,
+  say: w => w.d,
+  opt: o => `${o.e} ${o.en}`,
+  okMsg: (w,f) => `${f?"Верно!":"Теперь верно!"} «${w.dr}» Это <b>${w.en}</b> — ${ruShort(w)}.`,
+  badMsg: (w,o) => `Не совсем. <b>${o.en}</b> — это ${ruShort(o)}. А в предложении сказано: «${w.dr}» Подумай ещё.`
+});
+
+/* 5 why do I go there: place → description */
+quiz($("#whyBox"), {
+  n:3, cls:"one", optCls:"txt",
+  head: w => `<p class="prompt"><span class="emoji" style="display:block">${w.e}</span>${w.en}
+     <span class="small"><button class="speakline opt" style="min-height:0;padding:6px 14px;font-size:17px;margin-top:8px">🔊 Listen</button></span></p>`,
+  say: w => w.en,
+  opt: o => o.d,
+  okMsg: (w,f) => `${f?"Верно!":"Теперь верно!"} <b>${w.en}</b> — ${ruShort(w)}. ${w.dr}`,
+  badMsg: (w,o) => `Не совсем. Это предложение про <b>${o.en}</b> (${ruShort(o)}): «${o.dr}» Выбери другое.`
+});
+
+/* 3 match */
+(function(){
+  const box = $("#matchBox");
+  let rounds, r, sel, score, misses;
+  function start(){ const s = shuffle(W); rounds=[s.slice(0,6), s.slice(6)]; r=0; score=0; misses=new Set(); render(); }
+  function render(){
+    if(r>=rounds.length) return finish();
+    const set = rounds[r]; sel=null; let left=set.length;
+    const words = shuffle(set), pics = shuffle(set);
+    box.innerHTML = `<div class="top"><span>Round ${r+1} / ${rounds.length}</span><span>⭐ ${score}</span></div>
+      <div class="match"><div class="col">${words.map(w=>`<button class="m" data-en="${w.en}">${w.en}</button>`).join("")}</div>
+      <div class="col">${pics.map(w=>`<button class="m pic" data-en="${w.en}" aria-label="picture">${w.e}</button>`).join("")}</div></div>
+      <div class="fb"></div><button class="next">Next ▶</button>`;
+    const fb = box.querySelector(".fb"), nx = box.querySelector(".next");
+    box.querySelectorAll(".col:first-child .m").forEach(b=>b.onclick=()=>{
+      if(b.classList.contains("gone")) return;
+      box.querySelectorAll(".col:first-child .m").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel"); sel=b; speak(b.dataset.en);
+    });
+    box.querySelectorAll(".pic").forEach(p=>p.onclick=()=>{
+      if(p.classList.contains("gone")) return;
+      if(!sel){ fb.className="fb show bad"; fb.textContent="Сначала нажми на слово слева, потом на картинку."; return; }
+      const w = W.find(x=>x.en===sel.dataset.en), o = W.find(x=>x.en===p.dataset.en);
+      if(w===o){
+        if(!misses.has(w.en)) score++;
+        sel.classList.replace("sel","gone"); p.classList.add("gone"); sel.disabled=true; p.disabled=true; sel=null; left--;
+        fb.className="fb show ok"; fb.innerHTML=`Верно! <b>${w.en}</b> — ${ruShort(w)}.`;
+        box.querySelector(".top span:last-child").textContent="⭐ "+score;
+        if(!left){ nx.classList.add("show"); nx.focus(); }
+      } else {
+        misses.add(w.en);
+        p.classList.remove("shake"); void p.offsetWidth; p.classList.add("shake");
+        fb.className="fb show bad"; fb.innerHTML=`Не совсем. ${o.e} — это <b>${o.en}</b> (${ruShort(o)}), а <b>${w.en}</b> — это ${ruShort(w)}. Найди другую картинку.`;
+      }
+    });
+    nx.onclick = () => { r++; render(); };
+  }
+  function finish(){
+    box.innerHTML = `<div class="done"><div class="emoji">🏆</div>
+      <p class="prompt">${score} / ${W.length}<span class="small">${score===W.length?"Отлично! Все пары с первой попытки.":"Хорошо! Повтори слова, где ошибся, и попробуй снова."}</span></p>
+      <button class="next show">Ещё раз ↻</button></div>`;
+    box.querySelector(".next").onclick = start;
+  }
+  start();
+})();
+</script>
+</body>
+</html>
