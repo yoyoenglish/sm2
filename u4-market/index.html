@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>SM2 · At the market · Food trainer</title>
+<style>
+  :root{
+    --y:#ffd84d; --y2:#fff4c2; --ink:#23324a; --mute:#6b7a90;
+    --ok:#1f9d55; --okbg:#e3f7ea; --bad:#d64545; --badbg:#fde8e8;
+    --blue:#2f6fd6; --line:#e6e9ef;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:#fafbfd}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px 0;position:sticky;top:0;z-index:5}
+  h1{margin:0 0 10px;font-size:20px}
+  h1 small{color:var(--mute);font-weight:500;font-size:14px}
+  nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+  nav button{flex:0 0 auto;border:2px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+  nav button.on{background:var(--y);border-color:var(--y)}
+  main{max-width:820px;margin:0 auto;padding:18px 14px 60px}
+  section{display:none} section.on{display:block}
+  h2{font-size:20px;margin:4px 0 4px}
+  .hint{color:var(--mute);margin:0 0 14px;font-size:15px}
+  .btn{border:none;border-radius:14px;padding:12px 18px;font-size:17px;font-weight:700;cursor:pointer;background:var(--y);color:var(--ink)}
+  .btn.ghost{background:#fff;border:2px solid var(--line)}
+  .btn.small{padding:6px 12px;font-size:14px;font-weight:600;border-radius:10px;color:var(--mute)}
+  .btn:active{transform:scale(.97)}
+  .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+  .chip.on{background:var(--y2);border-color:var(--y)}
+  .say{width:44px;height:44px;border-radius:50%;border:none;background:var(--y2);font-size:22px;cursor:pointer;flex:0 0 auto}
+  .fb{min-height:52px;margin:14px auto 0;max-width:560px;border-radius:14px;padding:12px 14px;font-size:17px;text-align:center;display:none}
+  .fb.ok{display:block;background:var(--okbg);color:var(--ok)}
+  .fb.bad{display:block;background:var(--badbg);color:var(--bad)}
+  .fb.info{display:block;background:var(--y2);color:var(--ink)}
+  .score{color:var(--mute);font-size:15px;text-align:center;margin-top:6px}
+
+  /* flashcards */
+  .cardwrap{perspective:1000px;max-width:380px;margin:0 auto}
+  .card{position:relative;height:330px;transition:transform .5s;transform-style:preserve-3d;cursor:pointer}
+  .card.flip{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#fff;border:3px solid var(--y);border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .back{transform:rotateY(180deg);background:var(--y2)}
+  .big{font-size:110px;line-height:1.1}
+  .word{font-size:34px;font-weight:800;margin:8px 0}
+  .def{font-size:21px;line-height:1.35}
+  .ru-btn{position:absolute;right:14px;bottom:14px;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:15px;cursor:pointer}
+  .ru{position:absolute;left:14px;right:70px;bottom:20px;font-size:20px;font-weight:700;color:var(--blue);display:none;text-align:left}
+  .card .say{position:absolute;top:12px;right:12px}
+  .counter{text-align:center;color:var(--mute);margin:10px 0}
+
+  /* match */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto}
+  .col{display:flex;flex-direction:column;gap:10px}
+  .tile{background:#fff;border:3px solid var(--line);border-radius:16px;min-height:70px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;cursor:pointer;padding:6px;text-align:center;color:var(--ink)}
+  .tile.pic{font-size:46px}
+  .tile.sel{border-color:var(--blue);background:#eef4ff}
+  .tile.done{border-color:var(--ok);background:var(--okbg);opacity:.55;pointer-events:none}
+  .tile.wrong{border-color:var(--bad);background:var(--badbg)}
+
+  /* spelling */
+  .sp-pic{font-size:100px;text-align:center;line-height:1.1}
+  .slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+  .slot{width:40px;height:50px;border-bottom:4px solid var(--ink);font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;border-radius:8px 8px 0 0}
+  .slot.ok{color:var(--ok);border-color:var(--ok)} .slot.bad{color:var(--bad);border-color:var(--bad)}
+  .letters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .letter{width:50px;height:54px;border-radius:12px;border:none;background:var(--y);font-size:28px;font-weight:800;cursor:pointer;color:var(--ink)}
+  .letter.used{visibility:hidden}
+  .sp-input{font-size:28px;padding:10px 14px;border-radius:12px;border:3px solid var(--line);width:100%;max-width:340px;text-align:center;font-weight:700}
+
+  /* sorting */
+  .item{text-align:center;margin:6px 0 14px}
+  .item .big{font-size:96px}
+  .item .word{font-size:28px}
+  .bins{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .bins.four{grid-template-columns:repeat(2,1fr)}
+  .bin{background:#fff;border:3px dashed var(--y);border-radius:18px;padding:12px 6px;cursor:pointer;text-align:center;min-height:120px;color:var(--ink)}
+  .bin b{display:block;font-size:19px;margin-bottom:2px}
+  .bin span.ico{font-size:30px}
+  .bin .in{font-size:24px;margin-top:6px;word-break:break-all;line-height:1.2}
+  .bin.flash-ok{background:var(--okbg);border-color:var(--ok)}
+  .bin.flash-bad{background:var(--badbg);border-color:var(--bad)}
+
+
+  /* shopping */
+  .scene{max-width:560px;margin:0 auto;user-select:none;-webkit-user-select:none}
+  .cust{display:flex;align-items:flex-end;gap:10px;min-height:150px;margin-bottom:8px}
+  .cust-wrap{flex:0 0 auto;text-align:center;position:relative}
+  .person{font-size:78px;line-height:1}
+  .hand{width:110px;min-height:70px;border:3px dashed var(--y);border-radius:16px;background:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:26px;padding:4px;margin-top:4px;transition:.2s}
+  .hand.hot{background:var(--y2);border-color:var(--blue);transform:scale(1.06)}
+  .hand.bad{background:var(--badbg);border-color:var(--bad)}
+  .hand small{font-size:12px;color:var(--mute);font-weight:600}
+  .bubbles{flex:1;display:flex;flex-direction:column;gap:8px;padding-bottom:30px}
+  .bubble{position:relative;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:10px 14px;font-size:19px;font-weight:600;line-height:1.35;animation:pop .25s}
+  .bubble.c:after{content:"";position:absolute;left:-14px;bottom:14px;border:8px solid transparent;border-right:10px solid var(--ink)}
+  .bubble.s{align-self:flex-end;background:var(--y2);border-color:var(--y)}
+  .bubble.s:after{content:"";position:absolute;right:-16px;bottom:12px;border:8px solid transparent;border-left:10px solid var(--y)}
+  .bubble .w{color:var(--blue);text-decoration:underline dotted}
+  .bubble .w.got{color:var(--ok);text-decoration:line-through}
+  .bubble .say{width:34px;height:34px;font-size:17px;vertical-align:middle;margin-left:4px}
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .shopstall{border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+  .awning{height:34px;background:repeating-linear-gradient(90deg,#1f3f8f 0 28px,#fff 28px 56px);border-bottom:6px solid #1f3f8f;position:relative}
+  .awning:after{content:"";position:absolute;left:0;right:0;bottom:-16px;height:14px;background:radial-gradient(circle at 14px 0,#1f3f8f 13px,transparent 14px) 0 0/28px 14px repeat-x}
+  .seller-row{background:#eaf6e4;padding:20px 10px 4px;display:flex;align-items:flex-end;justify-content:center;gap:8px}
+  .seller-row .person{font-size:56px}
+  .seller-row .tag{background:#fff;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700;color:var(--mute)}
+  .stall-counter{background:#c98a4b;padding:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:8px;border-top:8px solid #a86a30}
+  .crate{background:#8b5a2b;border:3px solid #6e431d;border-radius:10px;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:40px;touch-action:none;cursor:grab;color:#fff}
+  .crate small{font-size:11px;font-weight:700;color:#fbe6c8}
+  .crate.dragging{opacity:.35}
+  .crate.wrong{animation:shake .4s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .dragghost{position:fixed;z-index:50;font-size:56px;pointer-events:none;transform:translate(-50%,-60%) scale(1.15);filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧺 At the market <small>Super Minds 2 · food</small></h1>
+  <nav id="nav">
+    <button data-s="cards" class="on">1 · Words</button>
+    <button data-s="match">2 · Match</button>
+    <button data-s="spell">3 · Spelling</button>
+    <button data-s="cats">4 · Groups</button>
+    <button data-s="taste">5 · Tastes</button>
+    <button data-s="shop">6 · Shopping</button>
+  </nav>
+</header>
+
+<main>
+<!-- 1 CARDS -->
+<section id="cards" class="on">
+  <h2>Words</h2>
+  <p class="hint">Нажми 🔊 — послушай. Нажми на карточку — переверни. На обороте кнопка RU — перевод.</p>
+  <div class="chips" id="cardSets">
+    <button class="chip on" data-set="market">Market words (14)</button>
+    <button class="chip" data-set="extra">More food (11)</button>
+    <button class="chip" data-set="taste">Tastes (4)</button>
+  </div>
+  <div class="cardwrap">
+    <div class="card" id="card">
+      <div class="face front">
+        <button class="say" id="cSay1">🔊</button>
+        <div class="big" id="cPic"></div>
+        <div class="word" id="cWord"></div>
+      </div>
+      <div class="face back">
+        <button class="say" id="cSay2">🔊</button>
+        <div class="def" id="cDef"></div>
+        <div class="ru" id="cRu"></div>
+        <button class="ru-btn" id="cRuBtn">RU</button>
+      </div>
+    </div>
+  </div>
+  <div class="counter" id="cCount"></div>
+  <div class="row">
+    <button class="btn ghost small" id="cPrev" title="Back">◀</button>
+    <button class="btn" id="cNext">Next ▶</button>
+  </div>
+</section>
+
+<!-- 2 MATCH -->
+<section id="match">
+  <h2>Match</h2>
+  <p class="hint">Нажми на слово, потом на картинку.</p>
+  <div class="chips" id="matchSets">
+    <button class="chip on" data-set="market">Market words</button>
+    <button class="chip" data-set="extra">More food</button>
+  </div>
+  <div class="match">
+    <div class="col" id="mWords"></div>
+    <div class="col" id="mPics"></div>
+  </div>
+  <div class="fb" id="mFb"></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="mNew">New round 🔄</button></div>
+</section>
+
+<!-- 3 SPELLING -->
+<section id="spell">
+  <h2>Spelling</h2>
+  <p class="hint">Послушай слово и собери его из букв. Ошибся — нажми на букву в слове, она вернётся.</p>
+  <div class="chips">
+    <button class="chip on" id="spModeTiles">🔤 Буквы</button>
+    <button class="chip" id="spModeType">⌨️ Пишу сам</button>
+  </div>
+  <div class="row"><div class="sp-pic" id="spPic"></div><button class="say" id="spSay">🔊</button></div>
+  <div class="slots" id="spSlots"></div>
+  <div class="letters" id="spLetters"></div>
+  <div class="row" id="spTypeRow" style="display:none;flex-direction:column">
+    <input class="sp-input" id="spInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type here">
+    <button class="btn" id="spCheck">Check ✔</button>
+  </div>
+  <div class="fb" id="spFb"></div>
+  <div class="row" style="margin-top:14px">
+    <button class="btn ghost small" id="spHint" title="Подсказка">💡</button>
+    <button class="btn" id="spNext">Next ▶</button>
+  </div>
+  <div class="score" id="spScore"></div>
+</section>
+
+<!-- 4 CATEGORIES -->
+<section id="cats">
+  <h2>Vegetables, fruit or other food?</h2>
+  <p class="hint">Куда положить? Нажми на нужную корзину.</p>
+  <div class="item" id="ctItem"></div>
+  <div class="bins" id="ctBins"></div>
+  <div class="fb" id="ctFb"></div>
+  <div class="score" id="ctScore"></div>
+</section>
+
+<!-- 5 TASTES -->
+<section id="taste">
+  <h2>What does it taste like?</h2>
+  <p class="hint">Какой вкус? Sweet, sour, salty или bitter?</p>
+  <div class="item" id="tsItem"></div>
+  <div class="bins four" id="tsBins"></div>
+  <div class="fb" id="tsFb"></div>
+  <div class="score" id="tsScore"></div>
+</section>
+
+<!-- 6 SHOPPING -->
+<section id="shop">
+  <h2>Shopping at the market</h2>
+  <p class="hint">Ты — продавец! Прочитай и послушай покупателя, потом <b>перетащи</b> товар с прилавка покупателю в руки 🧺.</p>
+  <div class="scene">
+    <div class="cust">
+      <div class="cust-wrap">
+        <div class="person" id="shPerson">👩</div>
+        <div class="hand" id="shHand"><small>drop here</small></div>
+      </div>
+      <div class="bubbles" id="shBubbles"></div>
+    </div>
+    <div class="shopstall">
+      <div class="awning"></div>
+      <div class="seller-row"><div class="person">🧑‍🌾</div><span class="tag">you · seller</span></div>
+      <div class="stall-counter" id="shCounter"></div>
+    </div>
+  </div>
+  <div class="fb" id="shFb"></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="shNext" style="display:none">Next customer ▶</button></div>
+  <div class="score" id="shScore"></div>
+</section>
+</main>
+
+<script>
+/* ---------- DATA ---------- */
+const MARKET = [
+ {en:'tomatoes', e:'🍅', ru:'помидоры', cat:'veg', def:'Red and round. We put them in a salad.'},
+ {en:'beans', e:'🫛', ru:'стручковая фасоль', cat:'veg', def:'Long, thin and green. We cook them.'},
+ {en:'greens', e:'🌿', ru:'зелень', cat:'veg', def:'Leaves that we eat. They are good for you.'},
+ {en:'potatoes', e:'🥔', ru:'картофель', cat:'veg', def:'Brown outside, white inside. We make chips from them.'},
+ {en:'cabbage', e:'🥬', ru:'капуста', cat:'veg', def:'A big, round vegetable with lots of leaves.'},
+ {en:'kiwis', e:'🥝', ru:'киви', cat:'fruit', def:'Small fruit. Brown outside, green inside.'},
+ {en:'lemons', e:'🍋', ru:'лимоны', cat:'fruit', def:'Yellow fruit. They are very sour.'},
+ {en:'mangoes', e:'🥭', ru:'манго', cat:'fruit', def:'Big yellow or orange fruit. Very sweet.'},
+ {en:'grapes', e:'🍇', ru:'виноград', cat:'fruit', def:'Small green or purple fruit. They grow in bunches.'},
+ {en:'watermelons', e:'🍉', ru:'арбузы', cat:'fruit', def:'Very big fruit. Green outside, red inside.'},
+ {en:'bananas', e:'🍌', ru:'бананы', cat:'fruit', def:'Long yellow fruit. Monkeys love them.'},
+ {en:'melons', e:'🍈', ru:'дыни', cat:'fruit', def:'Big, round, yellow fruit. Sweet inside.'},
+ {en:'bread', e:'🍞', ru:'хлеб', cat:'other', def:'We make toast and sandwiches with it.'},
+ {en:'eggs', e:'🥚', ru:'яйца', cat:'other', def:'Chickens lay them. We eat them for breakfast.'},
+];
+const EXTRA = [
+ {en:'apples', e:'🍎', ru:'яблоки', cat:'fruit', def:'Red or green fruit. They grow on trees.'},
+ {en:'oranges', e:'🍊', ru:'апельсины', cat:'fruit', def:'Round fruit. We make juice from them.'},
+ {en:'carrots', e:'🥕', ru:'морковь', cat:'veg', def:'Long, orange vegetable. Rabbits love them.'},
+ {en:'milk', e:'🥛', ru:'молоко', cat:'other', def:'A white drink. It comes from cows.'},
+ {en:'cheese', e:'🧀', ru:'сыр', cat:'other', def:'Yellow food. Mice love it.'},
+ {en:'fish', e:'🐟', ru:'рыба', cat:'other', def:'It lives in the water. We can eat it.'},
+ {en:'cake', e:'🎂', ru:'торт', cat:'other', def:'Sweet food for a birthday party.'},
+ {en:'ice cream', e:'🍦', ru:'мороженое', cat:'other', def:'Very cold and sweet. We eat it in summer.'},
+ {en:'honey', e:'🍯', ru:'мёд', cat:'other', def:'Sweet and yellow. Bees make it.'},
+ {en:'chips', e:'🍟', ru:'картошка фри', cat:'other', def:'Hot potato sticks. We eat them with ketchup.'},
+ {en:'coffee', e:'☕', ru:'кофе', cat:'other', def:'A hot brown drink for grown-ups.'},
+];
+const TASTES = [
+ {en:'sweet', e:'🍬', ru:'сладкий', def:'Like sugar, honey and cake.'},
+ {en:'sour', e:'🍋', ru:'кислый', def:'Like a lemon. Your face goes 😖!'},
+ {en:'salty', e:'🧂', ru:'солёный', def:'Like chips and cheese.'},
+ {en:'bitter', e:'☕', ru:'горький', def:'Like coffee. Many children don\'t like it.'},
+];
+const CAT = {
+  veg:{en:'Vegetables', ru:'овощ', rup:'овощи', ico:'🥕'},
+  fruit:{en:'Fruit', ru:'фрукт', rup:'фрукты', ico:'🍎'},
+  other:{en:'Other food', ru:'другая еда', rup:'другая еда', ico:'🍞'}
+};
+const TASTE_ITEMS = [
+ {en:'lemons',e:'🍋',ru:'лимоны',t:'sour'},
+ {en:'green apples',e:'🍏',ru:'зелёные яблоки',t:'sour'},
+ {en:'honey',e:'🍯',ru:'мёд',t:'sweet'},
+ {en:'cake',e:'🎂',ru:'торт',t:'sweet'},
+ {en:'ice cream',e:'🍦',ru:'мороженое',t:'sweet'},
+ {en:'bananas',e:'🍌',ru:'бананы',t:'sweet'},
+ {en:'mangoes',e:'🥭',ru:'манго',t:'sweet'},
+ {en:'watermelons',e:'🍉',ru:'арбузы',t:'sweet'},
+ {en:'chips',e:'🍟',ru:'картошка фри',t:'salty'},
+ {en:'cheese',e:'🧀',ru:'сыр',t:'salty'},
+ {en:'popcorn',e:'🍿',ru:'солёный попкорн',t:'salty'},
+ {en:'coffee',e:'☕',ru:'кофе',t:'bitter'},
+ {en:'dark chocolate',e:'🍫',ru:'горький шоколад',t:'bitter'},
+];
+const TASTE_RU = {sweet:'сладкий',sour:'кислый',salty:'солёный',bitter:'горький'};
+const TASTE_RU_PL = {sweet:'сладкие',sour:'кислые',salty:'солёные',bitter:'горькие'};
+const SINGULAR = {honey:1,cake:1,'ice cream':1,cheese:1,popcorn:1,coffee:1,'dark chocolate':1,bread:1,milk:1,fish:1};
+
+/* ---------- HELPERS ---------- */
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+function fb(el, kind, html){ el.className='fb '+kind; el.innerHTML=html; }
+function hideFb(el){ el.className='fb'; el.innerHTML=''; }
+
+/* voice */
+let voice=null;
+function pickVoice(){
+  const vs = speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  const pref = ['Serena','Kate','Martha','Stephanie','Google UK English Female','Samantha','Karen','Moira','Daniel'];
+  for(const p of pref){ const v=vs.find(v=>v.name.includes(p)); if(v){voice=v;return;} }
+  voice = vs.find(v=>/en-GB/i.test(v.lang)) || vs[0] || null;
+}
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t, rate=0.85){
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(t);
+  u.lang = voice ? voice.lang : 'en-GB'; if(voice) u.voice = voice; u.rate = rate; u.pitch = 1.05;
+  speechSynthesis.speak(u);
+}
+/* small sounds */
+let actx=null;
+function beep(ok){
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type='sine'; o.frequency.value = ok?880:220;
+    g.gain.setValueAtTime(.12,actx.currentTime); g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.25);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime+.26);
+  }catch(e){}
+}
+const PRAISE = ['Молодец!','Отлично!','Верно!','Супер!','Так держать!','Правильно!'];
+const praise = () => PRAISE[Math.floor(Math.random()*PRAISE.length)];
+
+/* ---------- NAV ---------- */
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.s));
+  window.scrollTo(0,0);
+});
+
+/* ---------- 1. CARDS ---------- */
+const SETS = {market:MARKET, extra:EXTRA, taste:TASTES};
+let cSet='market', cI=0;
+function showCard(speak=true){
+  const w = SETS[cSet][cI];
+  $('card').classList.remove('flip');
+  $('cPic').textContent=w.e; $('cWord').textContent=w.en; $('cDef').textContent=w.def;
+  $('cRu').textContent=w.ru; $('cRu').style.display='none';
+  $('cCount').textContent=(cI+1)+' / '+SETS[cSet].length;
+  if(speak) say(w.en);
+}
+$('card').onclick=e=>{
+  if(e.target.closest('button')) return;
+  const c=$('card'); c.classList.toggle('flip');
+  if(c.classList.contains('flip')) say(SETS[cSet][cI].def, .8);
+};
+$('cSay1').onclick=e=>{e.stopPropagation(); say(SETS[cSet][cI].en);};
+$('cSay2').onclick=e=>{e.stopPropagation(); say(SETS[cSet][cI].def,.8);};
+$('cRuBtn').onclick=e=>{e.stopPropagation(); const r=$('cRu'); r.style.display = r.style.display==='block'?'none':'block';};
+$('cNext').onclick=()=>{cI=(cI+1)%SETS[cSet].length; showCard();};
+$('cPrev').onclick=()=>{cI=(cI-1+SETS[cSet].length)%SETS[cSet].length; showCard();};
+document.querySelectorAll('#cardSets .chip').forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll('#cardSets .chip').forEach(x=>x.classList.toggle('on',x===ch));
+  cSet=ch.dataset.set; cI=0; showCard();
+});
+showCard(false);
+
+/* ---------- 2. MATCH ---------- */
+let mSet='market', mSel=null, mLeft=0;
+function newMatch(){
+  hideFb($('mFb')); mSel=null;
+  const pick = shuffle(SETS[mSet]).slice(0,6); mLeft=pick.length;
+  $('mWords').innerHTML=''; $('mPics').innerHTML='';
+  shuffle(pick).forEach(w=>{
+    const t=document.createElement('div'); t.className='tile'; t.textContent=w.en; t.dataset.en=w.en;
+    t.onclick=()=>{ say(w.en); document.querySelectorAll('#mWords .tile').forEach(x=>x.classList.remove('sel','wrong')); t.classList.add('sel'); mSel=t; };
+    $('mWords').appendChild(t);
+  });
+  shuffle(pick).forEach(w=>{
+    const t=document.createElement('div'); t.className='tile pic'; t.textContent=w.e; t.dataset.en=w.en;
+    t.onclick=()=>{
+      if(!mSel){ fb($('mFb'),'info','Сначала нажми на слово слева 👈'); return; }
+      const w2 = SETS[mSet].find(x=>x.en===mSel.dataset.en);
+      if(mSel.dataset.en===w.en){
+        beep(true); mSel.classList.add('done'); t.classList.add('done'); mSel=null; mLeft--;
+        fb($('mFb'),'ok',`${praise()} <b>${w.en}</b> — это ${w.ru}.`);
+        if(mLeft===0) setTimeout(()=>fb($('mFb'),'ok','🎉 Все пары найдены! Нажми «New round», чтобы сыграть ещё.'),900);
+      } else {
+        beep(false); t.classList.add('wrong'); setTimeout(()=>t.classList.remove('wrong'),600);
+        fb($('mFb'),'bad',`Не то. Это ${w.e} — <b>${w.en}</b> (${w.ru}). А <b>${w2.en}</b> — это ${w2.ru}. Попробуй ещё!`);
+      }
+    };
+    $('mPics').appendChild(t);
+  });
+}
+$('mNew').onclick=newMatch;
+document.querySelectorAll('#matchSets .chip').forEach(ch=>ch.onclick=()=>{
+  document.querySelectorAll('#matchSets .chip').forEach(x=>x.classList.toggle('on',x===ch));
+  mSet=ch.dataset.set; newMatch();
+});
+newMatch();
+
+/* ---------- 3. SPELLING ---------- */
+let spList=shuffle(MARKET), spI=0, spMode='tiles', spFilled=[], spDone=false, spScore=0, spTried=0, spUsedHint=false;
+function spWord(){ return spList[spI]; }
+function spRender(speak=true){
+  const w=spWord(); spFilled=[]; spDone=false; spUsedHint=false; hideFb($('spFb'));
+  $('spPic').textContent=w.e;
+  $('spSlots').innerHTML=''; $('spLetters').innerHTML='';
+  $('spInput').value=''; $('spInput').style.borderColor='';
+  const tilesMode = spMode==='tiles';
+  $('spSlots').style.display = tilesMode?'flex':'none';
+  $('spLetters').style.display = tilesMode?'flex':'none';
+  $('spTypeRow').style.display = tilesMode?'none':'flex';
+  if(tilesMode){
+    [...w.en].forEach((_,i)=>{ const s=document.createElement('div'); s.className='slot'; s.onclick=()=>spRemove(i); $('spSlots').appendChild(s); });
+    shuffle([...w.en].map((ch,i)=>({ch,i}))).forEach(o=>{
+      const b=document.createElement('button'); b.className='letter'; b.textContent=o.ch; b.onclick=()=>spAdd(b); $('spLetters').appendChild(b);
+    });
+  }
+  $('spScore').textContent=`Слово ${spI+1} из ${spList.length} · правильно с первого раза: ${spScore}`;
+  if(speak) say(w.en);
+}
+function spSlotsEls(){ return [...$('spSlots').children]; }
+function spAdd(btn){
+  if(spDone) return;
+  const slots=spSlotsEls(); const idx=slots.findIndex(s=>!s.textContent);
+  if(idx<0) return;
+  slots[idx].textContent=btn.textContent; slots[idx].dataset.b = [...$('spLetters').children].indexOf(btn);
+  btn.classList.add('used');
+  if(slots.every(s=>s.textContent)) spCheck(slots.map(s=>s.textContent).join(''));
+}
+function spRemove(i){
+  if(spDone) return;
+  const s=spSlotsEls()[i]; if(!s.textContent) return;
+  const b=$('spLetters').children[+s.dataset.b]; if(b) b.classList.remove('used');
+  s.textContent=''; s.classList.remove('bad');
+  hideFb($('spFb'));
+}
+function spCheck(ans){
+  const w=spWord(); ans=ans.trim().toLowerCase();
+  spTried++;
+  if(ans===w.en){
+    spDone=true; beep(true); if(!spUsedHint && spTried===1) spScore++;
+    spSlotsEls().forEach(s=>s.classList.add('ok')); $('spInput').style.borderColor='var(--ok)';
+    fb($('spFb'),'ok',`${praise()} <b>${w.en}</b> — ${w.ru}. Нажми «Next».`); say(w.en);
+    $('spScore').textContent=`Слово ${spI+1} из ${spList.length} · правильно с первого раза: ${spScore}`;
+  } else {
+    beep(false);
+    // find first wrong letter
+    let k=0; while(k<ans.length && ans[k]===w.en[k]) k++;
+    if(spMode==='tiles') spSlotsEls().forEach((s,i)=>s.classList.toggle('bad', i>=k && s.textContent!==w.en[i]));
+    else $('spInput').style.borderColor='var(--bad)';
+    const where = k<w.en.length ? `Ошибка в ${k+1}-й букве: там должна быть «${w.en[k]}».` : 'Проверь длину слова.';
+    fb($('spFb'),'bad',`Почти! ${where} ${spMode==='tiles'?'Нажми на красные буквы, чтобы убрать их.':'Исправь и нажми Check.'}`);
+  }
+}
+$('spCheck').onclick=()=>spCheck($('spInput').value);
+$('spInput').addEventListener('keydown',e=>{ if(e.key==='Enter') spCheck($('spInput').value); });
+$('spSay').onclick=()=>say(spWord().en);
+$('spNext').onclick=()=>{
+  spI++; spTried=0;
+  if(spI>=spList.length){
+    fb($('spFb'),'ok',`🎉 Все слова пройдены! С первого раза без подсказок: ${spScore} из ${spList.length}. Начинаем заново.`);
+    spList=shuffle(MARKET); spI=0; spScore=0;
+    setTimeout(()=>spRender(),2200); return;
+  }
+  spRender();
+};
+$('spHint').onclick=()=>{
+  const w=spWord(); if(spDone) return; spUsedHint=true;
+  if(spMode==='tiles'){
+    const slots=spSlotsEls();
+    // clear wrong letters, put next correct one
+    slots.forEach((s,i)=>{ if(s.textContent && s.textContent!==w.en[i]) spRemove(i); });
+    const idx=slots.findIndex((s,i)=>!s.textContent);
+    if(idx<0) return;
+    // need slots before idx filled correctly; fill idx with correct letter
+    const btn=[...$('spLetters').children].find(b=>!b.classList.contains('used') && b.textContent===w.en[idx]);
+    if(btn){ slots[idx].textContent=btn.textContent; slots[idx].dataset.b=[...$('spLetters').children].indexOf(btn); btn.classList.add('used'); }
+    fb($('spFb'),'info',`Подсказка: ${idx+1}-я буква — «${w.en[idx]}».`);
+    if(slots.every(s=>s.textContent)) spCheck(slots.map(s=>s.textContent).join(''));
+  } else {
+    const v=$('spInput').value.toLowerCase(); let k=0; while(k<v.length && v[k]===w.en[k]) k++;
+    $('spInput').value = w.en.slice(0,k+1); $('spInput').focus();
+    fb($('spFb'),'info',`Подсказка: следующая буква — «${w.en[k]}».`);
+  }
+};
+$('spModeTiles').onclick=()=>{spMode='tiles'; $('spModeTiles').classList.add('on'); $('spModeType').classList.remove('on'); spTried=0; spRender(false);};
+$('spModeType').onclick=()=>{spMode='type'; $('spModeType').classList.add('on'); $('spModeTiles').classList.remove('on'); spTried=0; spRender(false);};
+spRender(false);
+
+/* ---------- 4. CATEGORIES ---------- */
+const CT_ITEMS = [...MARKET, ...EXTRA.filter(w=>['apples','oranges','carrots','milk','cheese','fish','cake','honey'].includes(w.en))];
+let ctList, ctI, ctScore, ctFirst, ctIn;
+function ctStart(){
+  ctList=shuffle(CT_ITEMS); ctI=0; ctScore=0; ctFirst=true; ctIn={veg:'',fruit:'',other:''};
+  $('ctBins').innerHTML='';
+  Object.entries(CAT).forEach(([k,c])=>{
+    const b=document.createElement('div'); b.className='bin'; b.dataset.k=k;
+    b.innerHTML=`<span class="ico">${c.ico}</span><b>${c.en}</b><div class="in" id="in-${k}"></div>`;
+    b.onclick=()=>ctAnswer(k,b);
+    $('ctBins').appendChild(b);
+  });
+  hideFb($('ctFb')); ctShow();
+}
+function ctShow(){
+  const w=ctList[ctI];
+  $('ctItem').innerHTML=`<div class="big">${w.e}</div><div class="row"><div class="word">${w.en}</div><button class="say" onclick="say('${w.en}')">🔊</button></div>`;
+  $('ctScore').textContent=`${ctI+1} / ${ctList.length} · с первого раза: ${ctScore}`;
+  ctFirst=true; say(w.en);
+}
+let ctLock=false;
+function ctAnswer(k,bin){
+  if(ctLock) return;
+  const w=ctList[ctI]; const c=CAT[w.cat];
+  const pl = !SINGULAR[w.en];
+  if(k===w.cat){
+    beep(true); if(ctFirst) ctScore++;
+    bin.classList.add('flash-ok'); setTimeout(()=>bin.classList.remove('flash-ok'),500);
+    $('in-'+k).textContent += w.e;
+    const ruCat = k==='other' ? 'другая еда (other food)' : (pl? c.rup : c.ru)+` (${k==='veg'?'vegetables':'fruit'})`;
+    fb($('ctFb'),'ok',`${praise()} ${cap(w.ru)} — это ${ruCat}.`);
+    ctLock=true;
+    setTimeout(()=>{ ctLock=false; ctI++; if(ctI>=ctList.length){ fb($('ctFb'),'ok',`🎉 Готово! С первого раза: ${ctScore} из ${ctList.length}. <br><button class="btn" onclick="ctStart()">Ещё раз 🔄</button>`); $('ctItem').innerHTML=''; } else ctShow(); },1300);
+  } else {
+    beep(false); ctFirst=false;
+    bin.classList.add('flash-bad'); setTimeout(()=>bin.classList.remove('flash-bad'),500);
+    let tip = '';
+    if(w.en==='tomatoes') tip=' Помидоры на уроке и в магазине считаем овощами — vegetables.';
+    else if(w.cat==='other') tip=' Это не овощ и не фрукт — значит, other food.';
+    else tip=` Подумай: ${w.ru} — это овощ или фрукт?`;
+    fb($('ctFb'),'bad',`Не сюда.${tip}`);
+  }
+}
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+ctStart();
+
+/* ---------- 5. TASTES ---------- */
+let tsList, tsI, tsScore, tsFirst, tsLock=false;
+function tsStart(){
+  tsList=shuffle(TASTE_ITEMS); tsI=0; tsScore=0;
+  $('tsBins').innerHTML='';
+  TASTES.forEach(t=>{
+    const b=document.createElement('div'); b.className='bin';
+    b.innerHTML=`<span class="ico">${t.e}</span><b>${t.en}</b><div class="in" id="ts-${t.en}"></div>`;
+    b.onclick=()=>tsAnswer(t.en,b);
+    $('tsBins').appendChild(b);
+  });
+  hideFb($('tsFb')); tsShow();
+}
+function tsShow(){
+  const w=tsList[tsI]; tsFirst=true;
+  $('tsItem').innerHTML=`<div class="big">${w.e}</div><div class="row"><div class="word">${w.en}</div><button class="say" onclick="say('${w.en}')">🔊</button></div>`;
+  $('tsScore').textContent=`${tsI+1} / ${tsList.length} · с первого раза: ${tsScore}`;
+  say(w.en);
+}
+function tsAnswer(t,bin){
+  if(tsLock) return;
+  const w=tsList[tsI]; const sing=!!SINGULAR[w.en];
+  if(t===w.t){
+    beep(true); if(tsFirst) tsScore++;
+    bin.classList.add('flash-ok'); setTimeout(()=>bin.classList.remove('flash-ok'),500);
+    $('ts-'+t).textContent+=w.e;
+    const sentence = `${cap(w.en)} ${sing?'is':'are'} ${t}.`;
+    const ruAdj = sing ? ({sweet:'сладкий',sour:'кислый',salty:'солёный',bitter:'горький'})[t] : TASTE_RU_PL[t];
+    fb($('tsFb'),'ok',`${praise()} <b>${sentence}</b><br>${cap(w.ru)} — ${ruAdj}.`);
+    say(sentence,.8);
+    tsLock=true;
+    setTimeout(()=>{ tsLock=false; tsI++; if(tsI>=tsList.length){ fb($('tsFb'),'ok',`🎉 Готово! С первого раза: ${tsScore} из ${tsList.length}.<br><button class="btn" onclick="tsStart()">Ещё раз 🔄</button>`); $('tsItem').innerHTML=''; } else tsShow(); },2200);
+  } else {
+    beep(false); tsFirst=false;
+    bin.classList.add('flash-bad'); setTimeout(()=>bin.classList.remove('flash-bad'),500);
+    fb($('tsFb'),'bad',`Нет, ${w.ru} — не ${TASTE_RU[t]} (${t}). Представь, что ты это пробуешь. Какой вкус?`);
+  }
+}
+tsStart();
+
+document.querySelector('#nav button[data-s="cats"]').addEventListener('click',()=>{ if(ctI===0 && ctFirst) say(ctList[0].en); });
+document.querySelector('#nav button[data-s="taste"]').addEventListener('click',()=>{ if(tsI===0) say(tsList[0].en); });
+
+/* ---------- 6. SHOPPING ---------- */
+const PEOPLE = ['👩','👨','👵','👴','👧','👦','🧕','👱‍♀️'];
+const SH_SIZES = [1,2,2,3,3,3];
+let shR=0, shNeed=[], shGot=[], shFirst=0, shMist=0;
+const listPhrase = n => n.length===1?n[0]: n.slice(0,-1).join(', ')+' and '+n[n.length-1];
+function bubble(who, html){
+  const b=document.createElement('div'); b.className='bubble '+who; b.innerHTML=html;
+  $('shBubbles').appendChild(b); return b;
+}
+function shStart(){ shR=0; shFirst=0; shNew(); }
+function shNew(){
+  shR++; hideFb($('shFb')); $('shNext').style.display='none';
+  shNeed=shuffle(MARKET).slice(0,SH_SIZES[shR-1]); shGot=[]; shMist=0;
+  $('shPerson').textContent=PEOPLE[Math.floor(Math.random()*PEOPLE.length)];
+  $('shHand').innerHTML='<small>drop here</small>';
+  $('shBubbles').innerHTML='';
+  const words = shNeed.map(w=>`<span class="w" data-en="${w.en}">${w.en}</span>`);
+  bubble('c', `Hello! Can I have some ${listPhrase(words)}, please? <button class="say" onclick="shSpeak()">🔊</button>`);
+  $('shCounter').innerHTML='';
+  shuffle(MARKET).forEach(w=>{
+    const c=document.createElement('div'); c.className='crate'; c.dataset.en=w.en;
+    c.innerHTML=`${w.e}<small>${w.en}</small>`;
+    c.addEventListener('pointerdown',e=>dragStart(e,c,w));
+    $('shCounter').appendChild(c);
+  });
+  $('shScore').textContent=`Customer ${shR} / ${SH_SIZES.length}`;
+  shSpeak();
+}
+function shSpeak(){ say(`Hello! Can I have some ${listPhrase(shNeed.map(w=>w.en))}, please?`,.8); }
+
+/* drag & drop (mouse + touch) */
+let drag=null;
+function dragStart(e,crate,w){
+  if(shGot.length===shNeed.length) return;
+  e.preventDefault();
+  const g=document.createElement('div'); g.className='dragghost'; g.textContent=w.e;
+  document.body.appendChild(g); crate.classList.add('dragging');
+  drag={g,crate,w}; moveGhost(e);
+  say(w.en);
+  window.addEventListener('pointermove',dragMove);
+  window.addEventListener('pointerup',dragEnd,{once:true});
+  window.addEventListener('pointercancel',dragEnd,{once:true});
+}
+function moveGhost(e){ drag.g.style.left=e.clientX+'px'; drag.g.style.top=e.clientY+'px'; }
+function overHand(e){
+  const r=$('shHand').getBoundingClientRect(), p=$('shPerson').getBoundingClientRect(), pad=20;
+  const inR = (r)=> e.clientX>r.left-pad && e.clientX<r.right+pad && e.clientY>r.top-pad && e.clientY<r.bottom+pad;
+  return inR(r)||inR(p);
+}
+function dragMove(e){ if(!drag) return; moveGhost(e); $('shHand').classList.toggle('hot',overHand(e)); }
+function dragEnd(e){
+  window.removeEventListener('pointermove',dragMove);
+  if(!drag) return;
+  const {g,crate,w}=drag; drag=null; g.remove(); crate.classList.remove('dragging'); $('shHand').classList.remove('hot');
+  if(e.type==='pointerup' && overHand(e)) shGive(w,crate);
+}
+function shGive(w,crate){
+  if(shGot.includes(w.en)){
+    fb($('shFb'),'info',`${cap(w.ru)} уже у покупателя. Посмотри, что ещё он просит.`); return;
+  }
+  if(shNeed.some(x=>x.en===w.en)){
+    beep(true); shGot.push(w.en);
+    const h=$('shHand'); if(h.querySelector('small')) h.innerHTML='';
+    h.insertAdjacentHTML('beforeend', w.e);
+    document.querySelectorAll(`#shBubbles .w[data-en="${w.en}"]`).forEach(x=>x.classList.add('got'));
+    const here = `Here ${SINGULAR[w.en]?'is':'are'} your ${w.en}.`;
+    bubble('s', here);
+    if(shGot.length===shNeed.length){
+      if(shMist===0) shFirst++;
+      fb($('shFb'),'ok',`${praise()} Ты отдал всё, что просил покупатель. <b>Thank you! Goodbye!</b> — «Спасибо! До свидания!»`);
+      setTimeout(()=>{ bubble('c','Thank you! Goodbye! 👋'); say('Thank you! Goodbye!',.85); },600);
+      if(shR<SH_SIZES.length) $('shNext').style.display='inline-block';
+      else setTimeout(()=>fb($('shFb'),'ok',`🎉 Ты обслужил всех покупателей! Без ошибок: ${shFirst} из ${SH_SIZES.length}.<br><button class="btn" onclick="shStart()">Играть снова 🔄</button>`),2200);
+    } else {
+      say(here,.85);
+      fb($('shFb'),'ok',`Да, ${w.ru} покупатель просил! А что ещё?`);
+    }
+  } else {
+    beep(false); shMist++;
+    crate.classList.add('wrong'); setTimeout(()=>crate.classList.remove('wrong'),450);
+    const h=$('shHand'); h.classList.add('bad'); setTimeout(()=>h.classList.remove('bad'),500);
+    bubble('c', `No, thank you! I don't want ${w.en}.`);
+    say(`No, thank you! I don't want ${w.en}.`,.85);
+    fb($('shFb'),'bad',`Покупатель не просил это. Это <b>${w.en}</b> — ${w.ru}. Перечитай облачко или нажми 🔊.`);
+  }
+}
+$('shNext').onclick=shNew;
+document.querySelector('#nav button[data-s="shop"]').addEventListener('click',()=>{ if(shR===0) shStart(); });
+</script>
+</body>
+</html>
