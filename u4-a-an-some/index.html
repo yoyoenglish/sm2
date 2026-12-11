@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SM2 · Food · a / an / some</title>
+<style>
+  :root{
+    --ink:#1f2430; --muted:#6b7280; --line:#e6e8ee; --bg:#ffffff; --soft:#f7f8fb;
+    --sun:#ffd43b; --sun-soft:#fff6d1;
+    --blue:#2f80ed; --blue-soft:#e8f1fe;
+    --green:#22a06b; --green-soft:#e4f7ee;
+    --red:#e5484d; --red-soft:#fdecec;
+    --purple:#7c5cd6; --purple-soft:#efeafc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    -webkit-tap-highlight-color:transparent}
+  .wrap{max-width:820px;margin:0 auto;padding:16px 14px 60px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .logo{width:46px;height:46px;border-radius:14px;background:var(--sun);display:grid;place-items:center;font-size:26px;flex:none}
+  header h1{font-size:21px;margin:0;line-height:1.2}
+  header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+
+  nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:16px}
+  nav button{flex:none;border:2px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;
+    font-size:15px;font-weight:600;color:var(--ink);cursor:pointer}
+  nav button.active{border-color:var(--ink);background:var(--ink);color:#fff}
+  nav button .done{margin-left:6px}
+
+  section{display:none}
+  section.show{display:block}
+
+  .card{border:2px solid var(--line);border-radius:20px;padding:18px;margin-bottom:14px;background:#fff}
+  .card h2{font-size:20px;margin:0 0 6px}
+  .card h3{font-size:17px;margin:14px 0 6px}
+  .card p{font-size:16px;line-height:1.5;margin:6px 0}
+  .lead{color:var(--muted)}
+  .tag{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+  .tag.c{background:var(--blue-soft);color:var(--blue)}
+  .tag.u{background:var(--purple-soft);color:var(--purple)}
+
+  /* two groups of food cards */
+  .groups{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+  @media (max-width:600px){.groups{grid-template-columns:1fr}}
+  .group{border-radius:16px;padding:12px}
+  .group.c{background:var(--blue-soft)}
+  .group.u{background:var(--purple-soft)}
+  .group h3{margin:0 0 4px;font-size:16px}
+  .group .hint{font-size:14px;margin:0 0 10px;color:var(--ink)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+  .flip{perspective:600px;height:112px;cursor:pointer;user-select:none}
+  .flip .inner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+  .flip.on .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:14px;background:#fff;border:2px solid rgba(0,0,0,.06);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;padding:6px;text-align:center}
+  .face .em{font-size:36px;line-height:1.1}
+  .face .w{font-size:16px;font-weight:700;margin-top:4px}
+  .back{transform:rotateY(180deg)}
+  .back .big{font-size:17px;font-weight:800}
+  .back .small{font-size:13px;color:var(--muted);margin-top:3px}
+  .back .no{color:var(--red)}
+  .ru{position:absolute;right:6px;bottom:6px;width:28px;height:28px;border-radius:50%;border:none;
+    background:var(--sun);font-size:11px;font-weight:800;cursor:pointer;color:var(--ink)}
+  .rutext{font-size:13px;color:var(--blue);margin-top:3px;min-height:16px;font-weight:600}
+
+  .rule-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border:2px solid var(--line);
+    border-radius:12px;padding:8px 12px;font-size:17px;font-weight:600}
+  .pill b{color:var(--blue)}
+  .say{border:none;background:var(--sun-soft);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:16px;flex:none}
+
+  table.tt{width:100%;border-collapse:separate;border-spacing:0 8px}
+  table.tt td{background:var(--soft);padding:10px 12px;font-size:16px;vertical-align:middle}
+  table.tt td:first-child{border-radius:12px 0 0 12px;font-size:28px;width:70px;text-align:center}
+  table.tt td:last-child{border-radius:0 12px 12px 0;width:46px}
+  table.tt .en{font-weight:700;font-size:18px}
+  table.tt .why{color:var(--muted);font-size:14px}
+  .hl-is{color:var(--green)} .hl-are{color:var(--red)} .hl-art{color:var(--blue)}
+
+  .tip{background:var(--sun-soft);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5}
+  .book{border-left:5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:10px 14px;margin-top:8px}
+  .book div{display:flex;align-items:center;gap:8px;font-size:16px;margin:4px 0}
+
+  .btn{display:inline-block;border:none;border-radius:14px;padding:13px 20px;font-size:17px;font-weight:700;cursor:pointer}
+  .btn.main{background:var(--ink);color:#fff}
+  .btn.light{background:var(--soft);color:var(--ink);border:2px solid var(--line)}
+  .btn:disabled{opacity:.4;cursor:default}
+  .center{text-align:center}
+
+  /* quiz */
+  .qtop{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--muted);margin-bottom:8px}
+  .bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-bottom:14px}
+  .bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+  .pic{font-size:62px;text-align:center;letter-spacing:4px;min-height:80px;line-height:80px}
+  .sent{font-size:24px;text-align:center;font-weight:700;margin:6px 0 16px;line-height:1.4}
+  .gap{display:inline-block;min-width:70px;border-bottom:3px solid var(--ink);padding:0 6px;color:var(--blue)}
+  .opts{display:grid;gap:10px;grid-template-columns:repeat(3,1fr)}
+  .opts.four{grid-template-columns:1fr 1fr}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:14px 8px;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .opt:hover:not(:disabled){border-color:var(--ink)}
+  .opt.ok{background:var(--green-soft);border-color:var(--green);color:var(--green)}
+  .opt.bad{background:var(--red-soft);border-color:var(--red);color:var(--red)}
+  .opt:disabled{cursor:default}
+  .fb{display:none;margin-top:14px;border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.5}
+  .fb.ok{display:block;background:var(--green-soft)}
+  .fb.bad{display:block;background:var(--red-soft)}
+  .fb .head{font-weight:800;margin-bottom:2px}
+  .fb .phrase{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;margin-top:6px}
+  .next{margin-top:14px;text-align:right;display:none}
+
+  /* builder */
+  .line{min-height:62px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin-bottom:12px}
+  .line.empty::before{content:"Нажимай на слова по порядку";color:var(--muted);font-size:15px}
+  .pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:52px}
+  .tile{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;font-size:20px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .line .tile{background:var(--blue-soft);border-color:var(--blue)}
+  .tile:disabled{cursor:default}
+  .row-btns{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+
+  .result{text-align:center;padding:10px 0}
+  .result .stars{font-size:44px;letter-spacing:6px}
+  .result .score{font-size:24px;font-weight:800;margin:6px 0}
+  .result p{font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">🍎</div>
+    <div>
+      <h1>Food: a / an / some</h1>
+      <p>Super Minds 2 · There is / There are</p>
+    </div>
+  </header>
+
+  <nav id="nav">
+    <button data-s="rule" class="active">1. Правило</button>
+    <button data-s="ex1">2. a / an / some</button>
+    <button data-s="ex2">3. There is / There are</button>
+    <button data-s="ex3">4. Задание</button>
+  </nav>
+
+  <!-- ============ RULE ============ -->
+  <section id="rule" class="show">
+    <div class="card">
+      <h2>Можно посчитать или нельзя?</h2>
+      <p class="lead">Нажми на карточку — она перевернётся и скажет слово. Кнопка <b>RU</b> покажет перевод.</p>
+      <div class="tip">Проверка-секрет: попробуй сказать <b>«two …»</b>.<br>
+        <b>two apples</b> ✔ — значит, можно посчитать.<br>
+        <b>two milks</b> ✘ — так не говорят, значит, посчитать нельзя.</div>
+      <div class="groups">
+        <div class="group c">
+          <h3>🔢 Можно посчитать</h3>
+          <p class="hint">Штучки: 1, 2, 3… Одна — <b>a / an</b>. Много — <b>some</b> и <b>-s</b> на конце.</p>
+          <div class="cards" id="cardsC"></div>
+        </div>
+        <div class="group u">
+          <h3>🥛 Нельзя посчитать</h3>
+          <p class="hint">Жидкости и то, что режут, наливают, насыпают. Всегда <b>some</b>. Нет <b>a / an</b>, нет <b>-s</b>.</p>
+          <div class="cards" id="cardsU"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>a или an?</h2>
+      <p>Обе маленькие подсказки значат <b>«один / одна»</b>. Выбираем по <b>первому звуку</b> слова.</p>
+      <h3>an — перед гласным звуком: a, e, i, o, u</h3>
+      <div class="rule-row" id="anRow"></div>
+      <h3>a — перед всеми остальными звуками</h3>
+      <div class="rule-row" id="aRow"></div>
+    </div>
+
+    <div class="card">
+      <h2>some — «немного, сколько-то»</h2>
+      <p>Ставим <b>some</b> в двух случаях:</p>
+      <p>1) когда штук <b>много</b>: <b>some</b> apple<b>s</b>, <b>some</b> egg<b>s</b>;</p>
+      <p>2) когда посчитать <b>нельзя</b>: <b>some</b> milk, <b>some</b> bread.</p>
+      <p>С одной штукой <b>some</b> не ставим: <s>some apple</s> ✘ → <b>an apple</b> ✔</p>
+    </div>
+
+    <div class="card">
+      <h2>There is / There are — «есть, лежит, стоит»</h2>
+      <table class="tt" id="ttable"></table>
+      <div class="tip">Запомни: <b class="hl-is">is</b> — одна штука или то, что нельзя посчитать.
+        <b class="hl-are">are</b> — много штук (на конце <b>-s</b>).<br>
+        <b>There is</b> часто говорят коротко: <b>There's</b>.</div>
+    </div>
+
+    <div class="card">
+      <h2>Как у Пенни в учебнике</h2>
+      <div class="book" id="book"></div>
+      <p><b>a pizza</b> — одна целая пицца. <b>some bread</b>, <b>some ice cream</b> — «немного» хлеба и мороженого, которые не считаем штуками.</p>
+    </div>
+
+    <div class="center"><button class="btn main" onclick="go('ex1')">Начать упражнение →</button></div>
+  </section>
+
+  <!-- ============ EX1 ============ -->
+  <section id="ex1"><div class="card" id="ex1box"></div></section>
+  <!-- ============ EX2 ============ -->
+  <section id="ex2"><div class="card" id="ex2box"></div></section>
+  <!-- ============ EX3 ============ -->
+  <section id="ex3"><div class="card" id="ex3box"></div></section>
+</div>
+
+<script>
+/* ---------- voice ---------- */
+let VOICE=null;
+const PREF=["Google UK English Female","Kate","Serena","Martha","Stephanie","Microsoft Libby","Microsoft Sonia","Microsoft Hazel","Samantha","Karen","Moira","Tessa","Google US English"];
+function pickVoice(){
+  if(!('speechSynthesis' in window)) return;
+  const vs=speechSynthesis.getVoices(); if(!vs.length) return;
+  for(const p of PREF){const v=vs.find(x=>x.name.indexOf(p)===0); if(v){VOICE=v;return;}}
+  VOICE=vs.find(v=>v.lang==='en-GB')||vs.find(v=>/^en/i.test(v.lang))||null;
+}
+if('speechSynthesis' in window){pickVoice(); speechSynthesis.onvoiceschanged=pickVoice;}
+function say(t){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    if(VOICE){u.voice=VOICE;u.lang=VOICE.lang;} else u.lang='en-GB';
+    u.rate=0.85; u.pitch=1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function sayBtn(t){return `<button class="say" onclick="event.stopPropagation();say('${t.replace(/'/g,"\\'")}')" aria-label="Послушать">🔊</button>`;}
+
+/* ---------- navigation ---------- */
+const done={};
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('show',s.id===id));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.s));
+function markDone(id,txt){
+  const b=document.querySelector(`#nav button[data-s="${id}"]`);
+  if(!b.querySelector('.done')) b.insertAdjacentHTML('beforeend',`<span class="done">${txt}</span>`);
+  else b.querySelector('.done').textContent=txt;
+}
+
+/* ---------- RULE: flip cards ---------- */
+const countable=[
+  ['🍎','apple','an apple','two apples','яблоко'],
+  ['🍌','banana','a banana','two bananas','банан'],
+  ['🥚','egg','an egg','two eggs','яйцо'],
+  ['🍊','orange','an orange','two oranges','апельсин'],
+  ['🥕','carrot','a carrot','two carrots','морковка'],
+  ['🍅','tomato','a tomato','two tomatoes','помидор'],
+  ['🥪','sandwich','a sandwich','two sandwiches','бутерброд'],
+  ['🍕','pizza','a pizza','two pizzas','пицца']
+];
+const uncountable=[
+  ['🥛','milk','some milk','a milk','молоко'],
+  ['💧','water','some water','a water','вода'],
+  ['🧃','juice','some juice','a juice','сок'],
+  ['🍞','bread','some bread','a bread','хлеб'],
+  ['🧀','cheese','some cheese','two cheeses','сыр'],
+  ['🍚','rice','some rice','a rice','рис'],
+  ['🍯','honey','some honey','a honey','мёд'],
+  ['🍝','pasta','some pasta','two pastas','макароны, паста']
+];
+function flipCard(d,isC){
+  const back = isC
+    ? `<div class="em">${d[0]}</div><div class="big">${d[2]}</div><div class="small">${d[0]}${d[0]} ${d[3]}</div>`
+    : `<div class="em">${d[0]}</div><div class="big">${d[2]}</div><div class="small no">${d[3]} ✘</div>`;
+  const el=document.createElement('div');
+  el.className='flip';
+  el.innerHTML=`<div class="inner">
+     <div class="face"><div class="em">${d[0]}</div><div class="w">${d[1]}</div></div>
+     <div class="face back">${back}<div class="rutext"></div><button class="ru" aria-label="Перевод">RU</button></div>
+   </div>`;
+  el.onclick=()=>{
+    el.classList.toggle('on');
+    if(el.classList.contains('on')) say(isC? d[2]+'. '+d[3]+'.' : d[2]+'.');
+    else say(d[1]);
+  };
+  el.querySelector('.ru').onclick=e=>{
+    e.stopPropagation();
+    const r=el.querySelector('.rutext'); r.textContent = r.textContent ? '' : d[4];
+  };
+  return el;
+}
+countable.forEach(d=>document.getElementById('cardsC').appendChild(flipCard(d,true)));
+uncountable.forEach(d=>document.getElementById('cardsU').appendChild(flipCard(d,false)));
+
+document.getElementById('anRow').innerHTML=[['🍎','an apple'],['🥚','an egg'],['🍊','an orange'],['🧅','an onion']]
+  .map(x=>`<span class="pill">${x[0]} <span><b>an</b> ${x[1].slice(3)}</span> ${sayBtn(x[1])}</span>`).join('');
+document.getElementById('aRow').innerHTML=[['🍌','a banana'],['🥕','a carrot'],['🥪','a sandwich'],['🍕','a pizza']]
+  .map(x=>`<span class="pill">${x[0]} <span><b>a</b> ${x[1].slice(2)}</span> ${sayBtn(x[1])}</span>`).join('');
+
+document.getElementById('ttable').innerHTML=[
+  ['🍌',`There <span class="hl-is">is</span> <span class="hl-art">a</span> banana.`,'There is a banana.','одна штука'],
+  ['🥚',`There <span class="hl-is">is</span> <span class="hl-art">an</span> egg.`,'There is an egg.','одна штука, гласный звук'],
+  ['🥛',`There <span class="hl-is">is</span> <span class="hl-art">some</span> milk.`,'There is some milk.','нельзя посчитать → is!'],
+  ['🍎🍎🍎',`There <span class="hl-are">are</span> <span class="hl-art">some</span> apples.`,'There are some apples.','много штук → are']
+].map(r=>`<tr><td>${r[0]}</td><td><div class="en">${r[1]}</div><div class="why">${r[3]}</div></td><td>${sayBtn(r[2])}</td></tr>`).join('');
+
+document.getElementById('book').innerHTML=[
+  'Would you like <b>a</b> pizza, Penny?','Would you like <b>some</b> bread?','Would you like <b>some</b> ice cream?'
+].map(t=>`<div>${sayBtn(t.replace(/<\/?b>/g,''))} <span>${t}</span></div>`).join('');
+
+/* ---------- generic choice quiz ---------- */
+function makeQuiz(boxId,title,lead,opts,items,secId,nextId){
+  const box=document.getElementById(boxId);
+  let i=0,score=0,answered=false;
+  function render(){
+    if(i>=items.length) return finish();
+    answered=false;
+    const q=items[i];
+    const sent=q.s.replace('___','<span class="gap">?</span>');
+    box.innerHTML=`<h2>${title}</h2><p class="lead">${lead}</p>
+      <div class="qtop"><span>Вопрос ${i+1} из ${items.length}</span><span>⭐ ${score}</span></div>
+      <div class="bar"><i style="width:${i/items.length*100}%"></i></div>
+      <div class="pic">${q.p}</div>
+      <div class="sent">${sent}</div>
+      <div class="opts ${opts.length===4?'four':''}">${opts.map(o=>`<button class="opt">${o}</button>`).join('')}</div>
+      <div class="fb"></div>
+      <div class="next"><button class="btn main">${i+1<items.length?'Дальше →':'Результат →'}</button></div>`;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b));
+    box.querySelector('.next button').onclick=()=>{i++;render();};
+  }
+  function answer(btn){
+    if(answered) return; answered=true;
+    const q=items[i], pick=btn.textContent, ok=pick===q.a;
+    if(ok) score++;
+    box.querySelectorAll('.opt').forEach(b=>{
+      b.disabled=true;
+      if(b.textContent===q.a) b.classList.add('ok');
+      else if(b===btn) b.classList.add('bad');
+    });
+    const full=q.s.replace('___',q.a);
+    box.querySelector('.gap').textContent=q.a;
+    const fb=box.querySelector('.fb');
+    fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=`<div class="head">${ok?'✅ Верно!':'❌ Не совсем. Правильно: '+q.a}</div>${q.w}
+      <div class="phrase">${sayBtn(full)} ${full}</div>`;
+    box.querySelector('.qtop span:last-child').textContent='⭐ '+score;
+    box.querySelector('.next').style.display='block';
+    say(full);
+  }
+  function finish(){
+    const n=items.length, pct=score/n;
+    const stars=pct>=0.9?'⭐⭐⭐':pct>=0.6?'⭐⭐':'⭐';
+    const msg=pct>=0.9?'Отлично! Ты хорошо понял(а) правило.':pct>=0.6?'Хорошо! Посмотри ещё раз правило и попробуй снова — получится ещё лучше.':'Давай повторим правило и попробуем ещё раз. Всё получится!';
+    markDone(secId,stars);
+    box.innerHTML=`<h2>${title}</h2><div class="result"><div class="stars">${stars}</div>
+      <div class="score">${score} из ${n}</div><p>${msg}</p>
+      <div class="row-btns"><button class="btn light" id="${boxId}-again">↻ Ещё раз</button>
+      ${nextId?`<button class="btn main" onclick="go('${nextId}')">Дальше →</button>`:''}</div></div>`;
+    document.getElementById(boxId+'-again').onclick=()=>{i=0;score=0;render();};
+  }
+  render();
+}
+
+/* ---------- EX1: a / an / some ---------- */
+makeQuiz('ex1box','Выбери: a, an или some','Посмотри на картинку. Одна штука? Много? Или посчитать нельзя?',
+ ['a','an','some'],[
+  {p:'🍎',s:'___ apple',a:'an',w:'Яблоко одно. Слово apple начинается с гласного звука [æ], поэтому an: an apple.'},
+  {p:'🍌',s:'___ banana',a:'a',w:'Банан один, его можно посчитать. banana начинается с согласного звука [b] → a banana.'},
+  {p:'🥛',s:'___ milk',a:'some',w:'Молоко — жидкость, его нельзя посчитать: «two milks» не говорят. Значит, никаких a/an — только some milk.'},
+  {p:'🥚🥚🥚',s:'___ eggs',a:'some',w:'Яиц много — видишь -s на конце слова eggs? a/an бывает только с одной штукой. Много штук → some eggs.'},
+  {p:'🍊',s:'___ orange',a:'an',w:'Апельсин один. orange начинается с гласного звука [ɒ] → an orange.'},
+  {p:'🍞',s:'___ bread',a:'some',w:'По-английски хлеб не считают штуками: «a bread» и «two breads» — ошибка. Поэтому some bread.'},
+  {p:'🥕',s:'___ carrot',a:'a',w:'Морковка одна. Первый звук [k] — согласный → a carrot.'},
+  {p:'🍅🍅',s:'___ tomatoes',a:'some',w:'Помидоров два — это уже много штук (на конце -es). Перед много штук ставим some: some tomatoes.'},
+  {p:'🧃',s:'___ juice',a:'some',w:'Сок — жидкость: его наливают, а не считают. Поэтому some juice.'},
+  {p:'🥪',s:'___ sandwich',a:'a',w:'Бутерброд один. Первый звук [s] — согласный → a sandwich.'},
+  {p:'🧅',s:'___ onion',a:'an',w:'Луковица одна. onion начинается с гласного звука [ʌ] → an onion.'},
+  {p:'🍚',s:'___ rice',a:'some',w:'Рис — это крупа, зёрнышки никто не считает. Посчитать нельзя → some rice.'},
+  {p:'🍞',s:'Would you like ___ bread?',a:'some',w:'Как у Пенни в учебнике: Would you like some bread? Хлеб посчитать нельзя → some.'},
+  {p:'🍎',s:'Would you like ___ apple?',a:'an',w:'Предлагаем одно яблоко. apple начинается с гласного звука → an apple.'}
+ ],'ex1','ex2');
+
+/* ---------- EX2: There is / There are ---------- */
+makeQuiz('ex2box','There is или There are?','Посмотри, что на картинке, и выбери начало предложения.',
+ ['There is a','There is an','There is some','There are some'],[
+  {p:'🍌',s:'___ banana.',a:'There is a',w:'Банан один → There is. banana начинается с согласного звука → a.'},
+  {p:'🥚',s:'___ egg.',a:'There is an',w:'Яйцо одно → There is. egg начинается с гласного звука [e] → an.'},
+  {p:'🥛',s:'___ milk.',a:'There is some',w:'Молоко нельзя посчитать → some. Глагол — is: у milk нет «много штук», поэтому There is some milk.'},
+  {p:'🍎🍎🍎',s:'___ apples.',a:'There are some',w:'Яблок много (apples с -s) → are и some: There are some apples.'},
+  {p:'💧',s:'___ water.',a:'There is some',w:'Воду посчитать нельзя → There is some water. Не are, потому что это не штучки!'},
+  {p:'🍊',s:'___ orange.',a:'There is an',w:'Апельсин один → There is. orange начинается с гласного звука → an.'},
+  {p:'🥕🥕🥕',s:'___ carrots.',a:'There are some',w:'Морковок много (carrots с -s) → There are some carrots.'},
+  {p:'🍞',s:'___ bread.',a:'There is some',w:'Хлеб посчитать нельзя → is + some: There is some bread.'},
+  {p:'🥪',s:'___ sandwich.',a:'There is a',w:'Бутерброд один → There is. Первый звук [s] — согласный → a.'},
+  {p:'🍪🍪🍪',s:'___ biscuits.',a:'There are some',w:'Печенья много (biscuits с -s) → There are some biscuits. biscuits — это печенье.'},
+  {p:'🧀',s:'___ cheese.',a:'There is some',w:'Сыр режут кусочками, а не считают → There is some cheese.'},
+  {p:'🍅',s:'___ tomato.',a:'There is a',w:'Помидор один → There is. Первый звук [t] — согласный → a tomato.'}
+ ],'ex2','ex3');
+
+/* ---------- EX3: build the sentence ---------- */
+const build=[
+  {p:'🍎',t:['There','is','an','apple.'],x:['are','a'],w:'Одно яблоко → is. apple начинается с гласного звука → an.'},
+  {p:'🥛',t:['There','is','some','milk.'],x:['are','a'],w:'Молоко нельзя посчитать → is + some. «a milk» и «are» здесь не подходят.'},
+  {p:'🍌🍌🍌',t:['There','are','some','bananas.'],x:['is','a'],w:'Бананов много (bananas с -s) → are + some.'},
+  {p:'🥪',t:['There','is','a','sandwich.'],x:['are','some'],w:'Бутерброд один → is + a. some с одной штукой не ставим.'},
+  {p:'🧀',t:['There','is','some','cheese.'],x:['are','a'],w:'Сыр не считают штуками → is + some.'},
+  {p:'🥚🥚',t:['There','are','some','eggs.'],x:['is','an'],w:'Яиц два — много штук (eggs с -s) → are + some. an бывает только с одной штукой.'},
+  {p:'🍊',t:['There','is','an','orange.'],x:['are','a'],w:'Апельсин один → is. orange начинается с гласного звука → an.'},
+  {p:'🧃',t:['There','is','some','juice.'],x:['are','a'],w:'Сок — жидкость, посчитать нельзя → is + some.'}
+];
+(function(){
+  const box=document.getElementById('ex3box');
+  let i=0,score=0,line=[],pool=[],checked=false;
+  function shuffle(a){a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]];}return a;}
+  function start(){
+    if(i>=build.length) return finish();
+    const q=build[i]; line=[]; checked=false;
+    let p; do{p=shuffle(q.t.concat(q.x));}while(p.slice(0,4).join(' ')===q.t.join(' '));
+    pool=p.map((w,k)=>({w,k}));
+    box.innerHTML=`<h2>Собери предложение</h2>
+      <p class="lead">Что на картинке? Нажимай на слова по порядку. Два слова — лишние!</p>
+      <div class="qtop"><span>Предложение ${i+1} из ${build.length}</span><span>⭐ ${score}</span></div>
+      <div class="bar"><i style="width:${i/build.length*100}%"></i></div>
+      <div class="pic">${q.p}</div>
+      <div class="line" id="bline"></div>
+      <div class="pool" id="bpool"></div>
+      <div class="row-btns"><button class="btn light" id="bclear">Сбросить</button><button class="btn main" id="bcheck" disabled>Проверить</button></div>
+      <div class="fb"></div>
+      <div class="next"><button class="btn main">${i+1<build.length?'Дальше →':'Результат →'}</button></div>`;
+    box.querySelector('#bclear').onclick=()=>{if(checked)return;line=[];draw();};
+    box.querySelector('#bcheck').onclick=check;
+    box.querySelector('.next button').onclick=()=>{i++;start();};
+    draw();
+  }
+  function draw(){
+    const L=box.querySelector('#bline'), P=box.querySelector('#bpool');
+    L.classList.toggle('empty',line.length===0);
+    L.innerHTML=''; P.innerHTML='';
+    line.forEach((o,idx)=>{const b=document.createElement('button');b.className='tile';b.textContent=o.w;b.disabled=checked;
+      b.onclick=()=>{line.splice(idx,1);draw();};L.appendChild(b);});
+    pool.filter(o=>!line.includes(o)).forEach(o=>{const b=document.createElement('button');b.className='tile';b.textContent=o.w;b.disabled=checked;
+      b.onclick=()=>{if(line.length<4){line.push(o);say(o.w.replace('.',''));draw();}};P.appendChild(b);});
+    box.querySelector('#bcheck').disabled=checked||line.length!==4;
+  }
+  function check(){
+    const q=build[i], target=q.t.join(' '), got=line.map(o=>o.w).join(' ');
+    checked=true; const ok=got===target; if(ok) score++;
+    draw();
+    box.querySelector('#bline').style.borderColor= ok?'var(--green)':'var(--red)';
+    const fb=box.querySelector('.fb');
+    fb.className='fb '+(ok?'ok':'bad');
+    fb.innerHTML=`<div class="head">${ok?'✅ Верно!':'❌ Не совсем. У тебя: «'+got+'»'}</div>${q.w}
+      <div class="phrase">${sayBtn(target)} ${target}</div>`;
+    box.querySelector('.qtop span:last-child').textContent='⭐ '+score;
+    box.querySelector('.next').style.display='block';
+    say(target);
+  }
+  function finish(){
+    const n=build.length,pct=score/n;
+    const stars=pct>=0.9?'⭐⭐⭐':pct>=0.6?'⭐⭐':'⭐';
+    const msg=pct>=0.9?'Супер! Ты умеешь говорить, что есть на столе.':pct>=0.6?'Хорошо! Ещё немного практики — и будет идеально.':'Давай ещё раз посмотрим правило и попробуем снова.';
+    markDone('ex3',stars);
+    box.innerHTML=`<h2>Собери предложение</h2><div class="result"><div class="stars">${stars}</div>
+      <div class="score">${score} из ${n}</div><p>${msg}</p>
+      <div class="row-btns"><button class="btn light" id="bagain">↻ Ещё раз</button>
+      <button class="btn main" onclick="go('rule')">К правилу</button></div></div>`;
+    box.querySelector('#bagain').onclick=()=>{i=0;score=0;start();};
+  }
+  start();
+})();
+</script>
+</body>
+</html>
